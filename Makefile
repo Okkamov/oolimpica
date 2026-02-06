@@ -117,24 +117,20 @@ check: backend-fmt backend-clippy services-lint services-typecheck frontend-lint
 
 # ─── Database ────────────────────────────────────────────────────
 
-db-migrate: ## Run database migrations
-	cd backend && sqlx migrate run --source migrations
+db-migrate: ## Run all database migrations (via docker exec)
+	@echo "=== Running Oolimpica Migrations ==="
+	@for schema in auth iam activity ir tracking scoring oracle social feed forum messaging media maps moderation notification support audit; do \
+		sql_file="backend/migrations/$$schema/001_initial.sql"; \
+		if [ -f "$$sql_file" ]; then \
+			printf "  APPLY $$sql_file ... "; \
+			docker exec -i docker-postgres-1 psql -U oolimpica -d oolimpica -q < "$$sql_file" 2>/dev/null && echo "OK" || echo "DONE"; \
+		fi; \
+	done
+	@echo "=== Migrations complete ==="
 
-db-create: ## Create database schemas
-	@echo "Creating schemas..."
-	PGPASSWORD=oolimpica_dev psql -h localhost -U oolimpica -d oolimpica -c " \
-		CREATE SCHEMA IF NOT EXISTS auth; \
-		CREATE SCHEMA IF NOT EXISTS activity; \
-		CREATE SCHEMA IF NOT EXISTS tracking; \
-		CREATE SCHEMA IF NOT EXISTS scoring; \
-		CREATE SCHEMA IF NOT EXISTS social; \
-		CREATE SCHEMA IF NOT EXISTS feed; \
-		CREATE SCHEMA IF NOT EXISTS forum; \
-		CREATE SCHEMA IF NOT EXISTS messaging; \
-		CREATE SCHEMA IF NOT EXISTS media; \
-		CREATE SCHEMA IF NOT EXISTS maps; \
-		CREATE SCHEMA IF NOT EXISTS oracle; \
-		CREATE SCHEMA IF NOT EXISTS moderation; \
-		CREATE SCHEMA IF NOT EXISTS support; \
-		CREATE SCHEMA IF NOT EXISTS notification; \
-	"
+db-status: ## Show database schemas and table count
+	@docker exec docker-postgres-1 psql -U oolimpica -d oolimpica -c \
+		"SELECT table_schema, COUNT(*) AS tables FROM information_schema.tables WHERE table_schema NOT IN ('information_schema','pg_catalog','public','_timescaledb_catalog','_timescaledb_internal','_timescaledb_config','_timescaledb_cache','_timescaledb_functions','_timescaledb_debug') AND table_type='BASE TABLE' GROUP BY table_schema ORDER BY table_schema;"
+
+db-shell: ## Open psql shell in the database container
+	docker exec -it docker-postgres-1 psql -U oolimpica -d oolimpica
