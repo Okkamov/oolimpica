@@ -11,6 +11,7 @@ pub mod community_service;
 pub mod error;
 pub mod group_service;
 pub mod handlers;
+pub mod pg_repository;
 
 pub use community_service::CommunityService;
 pub use error::SocialError;

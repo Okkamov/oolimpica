@@ -8,5 +8,8 @@
 
 pub mod error;
 pub mod handlers;
+pub mod pg_repository;
 pub mod service;
 pub mod validation;
+
+pub use pg_repository::PgOracleRepository;

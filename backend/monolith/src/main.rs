@@ -19,6 +19,9 @@ mod routes;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    // Load .env file if present.
+    ool_common::config::AppConfig::load_dotenv();
+
     // Initialize telemetry.
     ool_common::telemetry::init_tracing("oolimpica", "info");
 

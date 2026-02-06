@@ -12,4 +12,5 @@
 pub mod engine;
 pub mod error;
 pub mod handlers;
+pub mod pg_repository;
 pub mod service;

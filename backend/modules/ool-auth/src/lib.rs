@@ -6,3 +6,5 @@ pub mod jwt;
 pub mod repository;
 pub mod service;
 pub mod totp;
+
+pub use repository::PgUserRepository;

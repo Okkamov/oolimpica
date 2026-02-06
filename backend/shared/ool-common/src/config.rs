@@ -41,15 +41,21 @@ fn default_service_name() -> String {
 }
 
 impl AppConfig {
+    /// Load `.env` file if present (no-op in production when absent).
+    ///
+    /// Call this once, early in `main()`, before [`AppConfig::from_env()`].
+    pub fn load_dotenv() {
+        let _ = dotenvy::dotenv();
+    }
+
     /// Load configuration from environment variables prefixed with `OOL_`.
+    ///
+    /// Call [`AppConfig::load_dotenv()`] before this if you want `.env` file support.
     ///
     /// # Errors
     ///
     /// Returns an error if required environment variables are missing.
     pub fn from_env() -> Result<Self, AppConfigError> {
-        // Load .env file if present (ignored in production).
-        let _ = dotenvy::dotenv();
-
         let database_url = std::env::var("OOL_DATABASE_URL")
             .map_err(|_| AppConfigError::MissingVar("OOL_DATABASE_URL".into()))?;
         let redis_url = std::env::var("OOL_REDIS_URL")

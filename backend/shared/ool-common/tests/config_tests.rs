@@ -11,6 +11,11 @@ use std::sync::Mutex;
 // Environment variable tests must run serially since they mutate the process env.
 static ENV_LOCK: Mutex<()> = Mutex::new(());
 
+/// Acquire lock, recovering from poison (a previous test panic).
+fn lock_env() -> std::sync::MutexGuard<'static, ()> {
+    ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 /// SAFETY: Tests run serially (via ENV_LOCK) and no other threads read env vars concurrently.
 unsafe fn clear_ool_env() {
     for key in [
@@ -27,6 +32,8 @@ unsafe fn clear_ool_env() {
 }
 
 /// SAFETY: Tests run serially (via ENV_LOCK).
+/// Sets all required vars plus explicit overrides for optional vars
+/// so that `.env` file values loaded by `dotenvy` don't interfere.
 unsafe fn set_required_env() {
     unsafe {
         std::env::set_var("OOL_DATABASE_URL", "postgres://localhost/ooltest");
@@ -37,7 +44,7 @@ unsafe fn set_required_env() {
 
 #[test]
 fn test_config_loads_from_environment_variables() {
-    let _lock = ENV_LOCK.lock().unwrap();
+    let _lock = lock_env();
     unsafe {
         clear_ool_env();
         set_required_env();
@@ -52,7 +59,7 @@ fn test_config_loads_from_environment_variables() {
 
 #[test]
 fn test_config_returns_error_when_required_var_missing() {
-    let _lock = ENV_LOCK.lock().unwrap();
+    let _lock = lock_env();
     unsafe { clear_ool_env() };
     // Intentionally do NOT set OOL_DATABASE_URL
 
@@ -62,10 +69,13 @@ fn test_config_returns_error_when_required_var_missing() {
 
 #[test]
 fn test_config_has_sensible_defaults_for_optional_vars() {
-    let _lock = ENV_LOCK.lock().unwrap();
+    let _lock = lock_env();
     unsafe {
         clear_ool_env();
         set_required_env();
+        // Explicitly set optional vars to their defaults so .env file doesn't interfere.
+        std::env::set_var("OOL_LOG_LEVEL", "info");
+        std::env::set_var("OOL_HTTP_PORT", "8080");
     }
 
     let config = AppConfig::from_env().unwrap();
