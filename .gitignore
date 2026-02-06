@@ -47,3 +47,6 @@ infra/terraform/.terraform.lock.hcl
 # ─── Generated ────────────────────────────────────────────────────
 services/shared/proto/*_pb2.py
 services/shared/proto/*_pb2_grpc.py
+
+# ----Old chats-----------------------------------------------------
+chats/
