@@ -76,7 +76,7 @@ prost = "0.13"
 # Auth
 argon2 = "0.5"
 jsonwebtoken = "9"
-totp-rs = { version = "5", features = ["qr"] }
+totp-rs = { version = "5", features = ["qr", "gen_secret"] }
 
 # Geospatial
 geo = "0.29"

@@ -1,1 +1,8 @@
-//! Authentication (MFA/TOTP), authorization (RBAC), session management.
+//! Authentication module: registration, login, MFA (TOTP), JWT sessions.
+
+pub mod error;
+pub mod handlers;
+pub mod jwt;
+pub mod repository;
+pub mod service;
+pub mod totp;
