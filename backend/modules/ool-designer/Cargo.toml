@@ -17,10 +17,10 @@ anyhow.workspace = true
 tracing.workspace = true
 
 # Shared crates
-ool-domain = { path = "../../shared/ool-domain", workspace = true }
-ool-events = { path = "../../shared/ool-events", workspace = true }
-ool-db = { path = "../../shared/ool-db", workspace = true }
-ool-common = { path = "../../shared/ool-common", workspace = true }
+ool-domain.workspace = true
+ool-events.workspace = true
+ool-db.workspace = true
+ool-common.workspace = true
 
 # Module-specific dependencies
 axum.workspace = true

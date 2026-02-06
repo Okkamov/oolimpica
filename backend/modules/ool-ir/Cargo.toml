@@ -16,7 +16,7 @@ tracing.workspace = true
 geo.workspace = true
 starlark.workspace = true
 
-ool-domain = { path = "../../shared/ool-domain" }
-ool-events = { path = "../../shared/ool-events" }
-ool-db = { path = "../../shared/ool-db" }
-ool-common = { path = "../../shared/ool-common" }
+ool-domain.workspace = true
+ool-events.workspace = true
+ool-db.workspace = true
+ool-common.workspace = true

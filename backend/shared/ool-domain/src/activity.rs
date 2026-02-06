@@ -136,7 +136,7 @@ pub enum Locality {
 }
 
 /// Time constraint type for an activity.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum TimeConstraint {
     /// Fixed start and end time.
@@ -151,7 +151,7 @@ pub enum TimeConstraint {
 }
 
 /// A role that participants can have within an activity protocol.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RoleDefinition {
     pub name: String,
     pub is_oracle: bool,
@@ -160,7 +160,7 @@ pub struct RoleDefinition {
 }
 
 /// Configuration for a data source feeding into the activity.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DataSourceConfig {
     pub source_type: DataSourceType,
     pub required_role: Option<String>,
@@ -179,7 +179,7 @@ pub enum DataSourceType {
 }
 
 /// Scoring configuration for an activity.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ScoringConfig {
     pub parameters: Vec<ScoringParameter>,
     pub formula: Option<serde_json::Value>,
@@ -188,7 +188,7 @@ pub struct ScoringConfig {
 }
 
 /// A single parameter used in scoring.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ScoringParameter {
     pub name: String,
     pub param_type: ScoringParameterType,

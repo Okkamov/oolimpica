@@ -40,6 +40,12 @@ license = "AGPL-3.0"
 repository = "https://github.com/oolimpica/oolimpica"
 
 [workspace.dependencies]
+# Internal shared crates
+ool-domain = { path = "shared/ool-domain" }
+ool-events = { path = "shared/ool-events" }
+ool-db = { path = "shared/ool-db" }
+ool-common = { path = "shared/ool-common" }
+
 # Async runtime
 tokio = { version = "1", features = ["full"] }
 
