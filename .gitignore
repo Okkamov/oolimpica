@@ -1,0 +1,49 @@
+# ─── Rust ──────────────────────────────────────────────────────────
+/backend/target/
+**/*.rs.bk
+
+# ─── Python ───────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+services/.venv/
+
+# ─── Node.js ──────────────────────────────────────────────────────
+node_modules/
+.svelte-kit/
+build/
+dist/
+
+# ─── Flutter ──────────────────────────────────────────────────────
+mobile/flutter/.dart_tool/
+mobile/flutter/.packages
+mobile/flutter/build/
+
+# ─── Environment ──────────────────────────────────────────────────
+.env
+.env.local
+.env.production
+
+# ─── IDE ──────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ─── OS ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Docker ───────────────────────────────────────────────────────
+infra/docker/data/
+
+# ─── Terraform ────────────────────────────────────────────────────
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/.terraform.lock.hcl
+
+# ─── Generated ────────────────────────────────────────────────────
+services/shared/proto/*_pb2.py
+services/shared/proto/*_pb2_grpc.py

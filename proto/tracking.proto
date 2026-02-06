@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package oolimpica.tracking.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message TrackingPoint {
+  string session_id = 1;
+  string activity_id = 2;
+  string user_id = 3;
+  google.protobuf.Timestamp timestamp = 4;
+  double latitude = 5;
+  double longitude = 6;
+  optional double altitude = 7;
+  optional float speed = 8;
+  optional float heading = 9;
+  optional float accuracy = 10;
+  optional int32 heart_rate = 11;
+  optional int32 cadence = 12;
+  optional int32 power = 13;
+  string extra_json = 14;
+}
+
+message TrackingSession {
+  string id = 1;
+  string activity_id = 2;
+  string user_id = 3;
+  SessionState state = 4;
+  google.protobuf.Timestamp started_at = 5;
+  optional google.protobuf.Timestamp ended_at = 6;
+  int64 point_count = 7;
+}
+
+enum SessionState {
+  SESSION_STATE_UNSPECIFIED = 0;
+  SESSION_STATE_ACTIVE = 1;
+  SESSION_STATE_PAUSED = 2;
+  SESSION_STATE_COMPLETED = 3;
+}
+
+service TrackingService {
+  rpc StartSession(StartSessionRequest) returns (TrackingSession);
+  rpc IngestPoints(stream TrackingPoint) returns (IngestPointsResponse);
+  rpc GetSession(GetSessionRequest) returns (TrackingSession);
+  rpc SyncOfflineData(SyncOfflineDataRequest) returns (SyncOfflineDataResponse);
+}
+
+message StartSessionRequest {
+  string activity_id = 1;
+}
+
+message IngestPointsResponse {
+  int64 accepted_count = 1;
+  int64 duplicate_count = 2;
+  int64 rejected_count = 3;
+}
+
+message GetSessionRequest {
+  string session_id = 1;
+}
+
+message SyncOfflineDataRequest {
+  string session_id = 1;
+  string client_id = 2;
+  repeated TrackingPoint points = 3;
+}
+
+message SyncOfflineDataResponse {
+  int64 accepted_count = 1;
+  int64 duplicate_count = 2;
+  repeated string conflict_ids = 3;
+}

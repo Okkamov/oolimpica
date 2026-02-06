@@ -1,0 +1,170 @@
+syntax = "proto3";
+
+package oolimpica.activity.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Activity Definition — the blueprint for a competition or workout
+message ActivityDefinition {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string sport_id = 4;
+  ActivityType activity_type = 5;
+  Openness openness = 6;
+  Locality locality = 7;
+  TimeConstraint time_constraint = 8;
+  repeated RoleDefinition roles = 9;
+  repeated DataSourceConfig data_sources = 10;
+  ScoringConfig scoring = 11;
+  optional MapConfig map_config = 12;
+  string additional_settings_json = 13;
+  ActivityState state = 14;
+  string author_id = 15;
+  uint32 version = 16;
+  optional string parent_id = 17;
+  google.protobuf.Timestamp created_at = 18;
+  google.protobuf.Timestamp updated_at = 19;
+}
+
+enum ActivityType {
+  ACTIVITY_TYPE_UNSPECIFIED = 0;
+  ACTIVITY_TYPE_INDIVIDUAL = 1;
+  ACTIVITY_TYPE_GROUP = 2;
+}
+
+enum Openness {
+  OPENNESS_UNSPECIFIED = 0;
+  OPENNESS_OPEN = 1;
+  OPENNESS_CLOSED = 2;
+  OPENNESS_LIMITED = 3;
+}
+
+enum Locality {
+  LOCALITY_UNSPECIFIED = 0;
+  LOCALITY_LOCAL = 1;
+  LOCALITY_GLOBAL = 2;
+}
+
+enum ActivityState {
+  ACTIVITY_STATE_UNSPECIFIED = 0;
+  ACTIVITY_STATE_DRAFT = 1;
+  ACTIVITY_STATE_PUBLISHED = 2;
+  ACTIVITY_STATE_DEPRECATED = 3;
+}
+
+message TimeConstraint {
+  TimeConstraintType type = 1;
+  optional google.protobuf.Timestamp start = 2;
+  optional google.protobuf.Timestamp end = 3;
+}
+
+enum TimeConstraintType {
+  TIME_CONSTRAINT_TYPE_UNSPECIFIED = 0;
+  TIME_CONSTRAINT_TYPE_BOUNDED = 1;
+  TIME_CONSTRAINT_TYPE_UNBOUNDED = 2;
+  TIME_CONSTRAINT_TYPE_RECURRING = 3;
+}
+
+message RoleDefinition {
+  string name = 1;
+  bool is_oracle = 2;
+  optional uint32 min_count = 3;
+  optional uint32 max_count = 4;
+}
+
+message DataSourceConfig {
+  DataSourceType type = 1;
+  optional string required_role = 2;
+  string schema_json = 3;
+}
+
+enum DataSourceType {
+  DATA_SOURCE_TYPE_UNSPECIFIED = 0;
+  DATA_SOURCE_TYPE_SMARTPHONE_GPS = 1;
+  DATA_SOURCE_TYPE_FILE_UPLOAD = 2;
+  DATA_SOURCE_TYPE_SENSOR = 3;
+  DATA_SOURCE_TYPE_ORACLE = 4;
+  DATA_SOURCE_TYPE_EXTERNAL_API = 5;
+}
+
+message ScoringConfig {
+  repeated ScoringParameter parameters = 1;
+  optional string formula_json = 2;
+  optional string dsl_code = 3;
+  RankOrder rank_order = 4;
+}
+
+message ScoringParameter {
+  string name = 1;
+  string type = 2;
+  string unit = 3;
+}
+
+enum RankOrder {
+  RANK_ORDER_UNSPECIFIED = 0;
+  RANK_ORDER_ASC = 1;
+  RANK_ORDER_DESC = 2;
+}
+
+message MapConfig {
+  MapBaseLayer base_layer = 1;
+  optional string route_geojson = 2;
+  repeated GeoPoint checkpoints = 3;
+  optional double route_tolerance_meters = 4;
+}
+
+enum MapBaseLayer {
+  MAP_BASE_LAYER_UNSPECIFIED = 0;
+  MAP_BASE_LAYER_OSM = 1;
+  MAP_BASE_LAYER_SATELLITE = 2;
+  MAP_BASE_LAYER_TERRAIN = 3;
+}
+
+message GeoPoint {
+  double latitude = 1;
+  double longitude = 2;
+  optional double altitude = 3;
+}
+
+// Service definition for Activity management
+service ActivityService {
+  rpc CreateActivity(CreateActivityRequest) returns (CreateActivityResponse);
+  rpc GetActivity(GetActivityRequest) returns (ActivityDefinition);
+  rpc UpdateActivity(UpdateActivityRequest) returns (ActivityDefinition);
+  rpc PublishActivity(PublishActivityRequest) returns (ActivityDefinition);
+  rpc ListActivities(ListActivitiesRequest) returns (ListActivitiesResponse);
+}
+
+message CreateActivityRequest {
+  ActivityDefinition definition = 1;
+}
+
+message CreateActivityResponse {
+  ActivityDefinition definition = 1;
+}
+
+message GetActivityRequest {
+  string id = 1;
+}
+
+message UpdateActivityRequest {
+  ActivityDefinition definition = 1;
+}
+
+message PublishActivityRequest {
+  string id = 1;
+}
+
+message ListActivitiesRequest {
+  optional string sport_id = 1;
+  optional ActivityType activity_type = 2;
+  optional ActivityState state = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+}
+
+message ListActivitiesResponse {
+  repeated ActivityDefinition definitions = 1;
+  string next_page_token = 2;
+}

@@ -1,0 +1,121 @@
+[workspace]
+resolver = "2"
+members = [
+    # Edge layer
+    "gateway",                      # API Gateway (HTTP/gRPC)
+    "modules/ool-rt-gateway",       # Realtime Gateway (WebSocket, QUIC future)
+    # Monolith binary
+    "monolith",
+    # Control Plane modules
+    "modules/ool-auth",
+    "modules/ool-iam",              # ABAC policy engine
+    "modules/ool-activity",
+    "modules/ool-designer",
+    "modules/ool-ir",               # Activity IR compiler & validator
+    "modules/ool-social",
+    "modules/ool-feed",
+    "modules/ool-forum",
+    "modules/ool-oracle",
+    "modules/ool-media",
+    "modules/ool-maps",
+    "modules/ool-notification",
+    "modules/ool-moderation",
+    "modules/ool-support",
+    "modules/ool-audit",            # Append-only audit/event log
+    # Realtime Plane modules
+    "modules/ool-tracking",
+    "modules/ool-scoring",
+    "modules/ool-messaging",
+    # Shared libraries
+    "shared/ool-domain",
+    "shared/ool-events",
+    "shared/ool-db",
+    "shared/ool-common",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0"
+repository = "https://github.com/oolimpica/oolimpica"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# Web framework
+axum = { version = "0.8", features = ["ws", "multipart", "macros"] }
+axum-extra = { version = "0.10", features = ["typed-header", "cookie"] }
+tower = { version = "0.5" }
+tower-http = { version = "0.6", features = ["cors", "trace", "compression-zstd", "limit"] }
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json"] }
+deadpool-postgres = "0.14"
+
+# Redis
+redis = { version = "0.27", features = ["tokio-comp", "cluster-async"] }
+
+# NATS
+async-nats = "0.38"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Protobuf / gRPC
+tonic = "0.12"
+prost = "0.13"
+
+# Auth
+argon2 = "0.5"
+jsonwebtoken = "9"
+totp-rs = { version = "5", features = ["qr"] }
+
+# Geospatial
+geo = "0.29"
+geozero = { version = "0.14", features = ["with-postgis-sqlx"] }
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# UUID
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+
+# DSL
+starlark = "0.13"
+
+# Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+metrics = "0.24"
+metrics-exporter-prometheus = "0.16"
+opentelemetry = "0.27"
+
+# Error handling
+thiserror = "2"
+anyhow = "1"
+
+# Testing
+tokio-test = "0.4"
+wiremock = "0.6"
+testcontainers = "0.23"
+
+# Misc
+dotenvy = "0.15"
+config = "0.14"
+rand = "0.8"
+base64 = "0.22"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.dev]
+opt-level = 0
+debug = true
+
+[profile.dev.package.sqlx-macros]
+opt-level = 3

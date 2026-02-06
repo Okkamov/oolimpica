@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: oolimpica
+      POSTGRES_PASSWORD: oolimpica_dev
+      POSTGRES_DB: oolimpica
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oolimpica"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  timescaledb-init:
+    image: postgis/postgis:16-3.4
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: >
+      sh -c "PGPASSWORD=oolimpica_dev psql -h postgres -U oolimpica -d oolimpica -c 'CREATE EXTENSION IF NOT EXISTS timescaledb CASCADE;' || true"
+    restart: "no"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+  nats:
+    image: nats:2-alpine
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    command: ["-js", "-m", "8222"]
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    ports:
+      - "7700:7700"
+    environment:
+      MEILI_ENV: development
+      MEILI_MASTER_KEY: oolimpica_dev_key
+    volumes:
+      - meili_data:/meili_data
+
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: oolimpica
+      MINIO_ROOT_PASSWORD: oolimpica_dev
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
+  meili_data:
+  minio_data:

@@ -1,0 +1,45 @@
+[package]
+name = "ool-monolith"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "ool-monolith"
+path = "src/main.rs"
+
+[dependencies]
+tokio.workspace = true
+axum.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+dotenvy.workspace = true
+config.workspace = true
+
+# Control Plane modules
+ool-auth = { path = "../modules/ool-auth" }
+ool-iam = { path = "../modules/ool-iam" }
+ool-activity = { path = "../modules/ool-activity" }
+ool-designer = { path = "../modules/ool-designer" }
+ool-ir = { path = "../modules/ool-ir" }
+ool-social = { path = "../modules/ool-social" }
+ool-feed = { path = "../modules/ool-feed" }
+ool-forum = { path = "../modules/ool-forum" }
+ool-oracle = { path = "../modules/ool-oracle" }
+ool-media = { path = "../modules/ool-media" }
+ool-maps = { path = "../modules/ool-maps" }
+ool-notification = { path = "../modules/ool-notification" }
+ool-moderation = { path = "../modules/ool-moderation" }
+ool-support = { path = "../modules/ool-support" }
+ool-audit = { path = "../modules/ool-audit" }
+
+# Realtime Plane modules (same binary in Phase 1)
+ool-tracking = { path = "../modules/ool-tracking" }
+ool-scoring = { path = "../modules/ool-scoring" }
+ool-messaging = { path = "../modules/ool-messaging" }
+
+# Shared
+ool-common = { path = "../shared/ool-common" }
+ool-domain = { path = "../shared/ool-domain" }
+ool-events = { path = "../shared/ool-events" }
+ool-db = { path = "../shared/ool-db" }
