@@ -117,16 +117,8 @@ check: backend-fmt backend-clippy services-lint services-typecheck frontend-lint
 
 # ─── Database ────────────────────────────────────────────────────
 
-db-migrate: ## Run all database migrations (via docker exec)
-	@echo "=== Running Oolimpica Migrations ==="
-	@for schema in auth iam activity ir tracking scoring oracle social feed forum messaging media maps moderation notification support audit; do \
-		sql_file="backend/migrations/$$schema/001_initial.sql"; \
-		if [ -f "$$sql_file" ]; then \
-			printf "  APPLY $$sql_file ... "; \
-			docker exec -i docker-postgres-1 psql -U oolimpica -d oolimpica -q < "$$sql_file" 2>/dev/null && echo "OK" || echo "DONE"; \
-		fi; \
-	done
-	@echo "=== Migrations complete ==="
+db-migrate: ## Run database migrations (sqlx)
+	cd backend && DATABASE_URL=postgres://oolimpica:oolimpica_dev@localhost:5432/oolimpica sqlx migrate run --source migrations
 
 db-status: ## Show database schemas and table count
 	@docker exec docker-postgres-1 psql -U oolimpica -d oolimpica -c \
