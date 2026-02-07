@@ -239,6 +239,17 @@ impl<R: SupportRepository> SupportService<R> {
         Ok(())
     }
 
+    /// List all messages for a ticket, ordered by creation time.
+    pub async fn list_messages(
+        &self,
+        ticket_id: TicketId,
+    ) -> Result<Vec<TicketMessage>, SupportError> {
+        self.repo
+            .list_messages(ticket_id)
+            .await
+            .map_err(SupportError::Database)
+    }
+
     // ── Helpers ─────────────────────────────────────────────────────
 
     /// Ensure a ticket is not in the [`TicketStatus::Closed`] terminal state.
