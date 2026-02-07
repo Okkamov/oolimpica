@@ -1,0 +1,4 @@
+-keep class com.oolimpica.** { *; }
+-keepattributes *Annotation*
+-dontwarn io.flutter.**
+-dontwarn com.google.**
