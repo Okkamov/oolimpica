@@ -11,7 +11,8 @@ services/.venv/
 
 # ─── Node.js ──────────────────────────────────────────────────────
 node_modules/
-.svelte-kit/
+.nuxt/
+.output/
 build/
 dist/
 

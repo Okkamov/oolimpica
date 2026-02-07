@@ -56,7 +56,7 @@ services-lint: ## Lint Python code
 services-typecheck: ## Type-check Python code
 	cd services && uv run mypy .
 
-# ─── Frontend (Svelte) ──────────────────────────────────────────
+# ─── Frontend (Vue / Nuxt) ──────────────────────────────────────
 
 frontend-install: ## Install frontend dependencies
 	cd frontend/web && npm install

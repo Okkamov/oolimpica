@@ -38,7 +38,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete high-level arc
 |-------|-------------|
 | **Backend (Core)** | Rust (tokio, axum), PostgreSQL 16 + PostGIS + TimescaleDB, Redis 7, NATS |
 | **Backend (Services)** | Python (FastAPI), Starlark DSL, gRPC |
-| **Frontend (Web)** | SvelteKit 5 (PWA), MapLibre GL JS |
+| **Frontend (Web)** | Vue 3 + Nuxt 3 (PWA), MapLibre GL JS |
 | **Frontend (Mobile)** | Flutter, flutter_map |
 | **Infrastructure** | Docker, Kubernetes (k3s), Terraform |
 | **Search** | Meilisearch |
@@ -59,7 +59,7 @@ oolimpica/
 ├── services/          # Python services (analytics, DSL, moderation, coach)
 ├── proto/             # Protobuf/gRPC definitions
 ├── dsl/               # Starlark DSL stdlib, presets, examples
-├── frontend/          # SvelteKit web app + support dashboard
+├── frontend/          # Nuxt 3 web app + support dashboard
 ├── mobile/            # Flutter mobile app
 ├── infra/             # Docker, Kubernetes, Terraform
 └── tests/             # Integration, E2E, load tests

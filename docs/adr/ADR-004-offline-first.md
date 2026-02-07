@@ -65,11 +65,11 @@ We will implement an **offline-first architecture** using:
 └────────────────────────────────────────────────────┘
 ```
 
-#### Web (Svelte PWA)
+#### Web (Vue PWA)
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                 Svelte PWA                            │
+│                 Vue 3 / Nuxt 3 PWA                    │
 │                                                      │
 │  ┌─────────────────────────────┐                     │
 │  │  Service Worker              │                     │

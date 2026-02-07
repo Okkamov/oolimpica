@@ -94,7 +94,7 @@ Month:  1        2        3        4        5        6        7
 | Create database schemas | Backend | Run `make db-create` to create all 17 schemas. |
 | Verify Cargo workspace compiles | Backend | `cd backend && cargo check` — all crates compile (stubs). |
 | Python service skeleton | Backend | `cd services && uv sync` — FastAPI stubs. `uv run pytest` passes (empty test suite). |
-| Frontend skeleton | Frontend | `cd frontend/web && npm install && npm run dev` — SvelteKit app runs. |
+| Frontend skeleton | Frontend | `cd frontend/web && npm install && npm run dev` — Nuxt 3 app runs. |
 
 ### Step 0.2 — Test infrastructure (Days 3–6) ← NEW
 
@@ -105,7 +105,7 @@ Month:  1        2        3        4        5        6        7
 | **`make test` target** | `Makefile` target that runs: `cargo test --workspace` + `uv run pytest` + `npm run test:unit` + `npm run test:e2e`. Single command, all tests. |
 | **`make coverage` target** | Runs `cargo tarpaulin --workspace --out html` + `coverage run -m pytest` + `npx c8 vitest run`. Generates coverage reports. |
 | **CI test gates** | Update `.github/workflows/ci.yml`: all PRs must have `cargo test --workspace` green. Add coverage report as PR comment. Block merge if coverage drops below threshold. |
-| **Frontend test setup** | Install Vitest, Svelte Testing Library, Playwright, MSW (Mock Service Worker) in `frontend/web/`. Write a smoke test: app loads, renders title. |
+| **Frontend test setup** | Install Vitest, Vue Test Utils, Playwright, MSW (Mock Service Worker) in `frontend/web/`. Write a smoke test: app loads, renders title. |
 | **Python test setup** | Configure `pytest` with `pytest-asyncio`, `httpx` (TestClient), `factory_boy`. Write smoke test: FastAPI app starts. |
 | **Test data factories** | Create `backend/tests/common/factories.rs` with functions: `a_valid_user()`, `a_valid_activity()`, `a_valid_tracking_point()`. These produce test data with sensible defaults, unique IDs (UUIDv7). |
 | **Test naming convention doc** | Add to `.cursor/rules/rust.md` (done): `test_{action}_when_{condition}_then_{expected_outcome}`. |
@@ -322,14 +322,14 @@ test('full flow: register → verify → login → TOTP → dashboard')
 | Baseline ABAC | `ool-iam`: `can(subject, action, resource, context)`. Seed basic policies. |
 | API Gateway auth middleware | JWT verification middleware for axum. |
 
-**Frontend (Svelte):**
+**Frontend (Vue 3 / Nuxt 3):**
 
 | Task | Details |
 |------|---------|
 | Registration page | Form: email, password, confirm. Call `POST /api/v1/auth/register`. |
 | Login page | Email, password → TOTP step. Store JWT. |
 | TOTP setup page | Display QR code, verify code entry. |
-| Auth store | Svelte store for current user, JWT refresh logic, auth guards. |
+| Auth store | Pinia store for current user, JWT refresh logic, Nuxt route middleware auth guards. |
 
 #### REFACTOR Phase
 
@@ -894,7 +894,7 @@ Assuming a **4-person team**:
 |----------|--------------|-----------------|
 | **Eng 1** (Rust senior) | Shared libs, auth, IR compiler, scoring engine | Gateway, RT gateway |
 | **Eng 2** (Rust mid) | Activity CRUD, tracking, maps, oracle | Social, feed |
-| **Eng 3** (Full-stack) | Svelte frontend, Activity Designer UI, tracking UI | Flutter mobile (Sprint 5+) |
+| **Eng 3** (Full-stack) | Vue / Nuxt frontend, Activity Designer UI, tracking UI | Flutter mobile (Sprint 5+) |
 | **Eng 4** (Python/ML) | Python services, analytics, DSL runtime, moderation MCP | DevOps, CI/CD, infra |
 
 **TDD pairing suggestion:** In the early sprints (1-2), pair Eng 1 + Eng 2 for test writing sessions. One engineer writes the RED tests, the other implements GREEN. Swap roles each sprint. This builds TDD muscle and ensures consistent test quality.

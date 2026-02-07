@@ -84,7 +84,7 @@ The system must support **1 million concurrent real-time users** with a **p95 up
     └─────────────────────────────────────────────────────────┘
          │             │             │                  │
     ┌────▼────┐   ┌────▼────┐  ┌────▼────┐      ┌─────▼─────┐
-    │ Svelte  │   │ Flutter │  │ Flutter │      │  Support  │
+    │  Vue 3  │   │ Flutter │  │ Flutter │      │  Support  │
     │ Web PWA │   │ Android │  │   iOS   │      │  Web UI   │
     └─────────┘   └─────────┘  └─────────┘      └───────────┘
 ```
@@ -510,13 +510,13 @@ The Activity Designer is the platform's **killer feature**, offering three level
 #### Tier 1: Visual (Graphical) Editor
 
 - **Purpose:** Modify existing presets or other published activities
-- **Interface:** Drag-and-drop Svelte component with form panels
+- **Interface:** Drag-and-drop Vue component with form panels
 - **Capabilities:**
   - Edit all activity parameters through visual controls
   - Map editor with route drawing (polyline on OSM)
   - Scoring rule builder (visual expression editor)
   - Preview mode showing participant experience
-  - Works fully offline (Svelte PWA + local state)
+  - Works fully offline (Vue PWA + local state)
 
 #### Tier 2: Creation Wizard
 
@@ -1057,8 +1057,8 @@ See [ADR-004](adr/ADR-004-offline-first.md) for detailed rationale.
 
 ### 11.2 Client-Side Storage
 
-**Web (Svelte PWA):**
-- Service Worker for offline page caching
+**Web (Vue PWA):**
+- Service Worker for offline page caching (`@vite-pwa/nuxt` + Workbox)
 - IndexedDB for structured data (activity definitions, cached feeds)
 - OPFS (Origin Private File System) for large files (map tiles, media)
 
@@ -1388,7 +1388,7 @@ Publication Created
 
 ### 16.2 Support UI
 
-A **separate Svelte application** (`support-ui`) with:
+A **separate Vue application** (`support-ui`) with:
 - Ticket management (creation, assignment, escalation, resolution)
 - User lookup and profile management
 - Content review queue
@@ -1530,8 +1530,8 @@ The hottest paths in the system:
 
 | Technology | Purpose | Justification |
 |-----------|---------|---------------|
-| **Svelte 5** (SvelteKit) | Web application + PWA | Performance, small bundle, excellent DX |
-| **MapLibre GL JS** | Web map rendering | Open-source Mapbox GL fork, vector tiles |
+| **Vue 3** (Nuxt 3) | Web application + PWA | Mature ecosystem, excellent DX, FormKit + Vuetify + vue-maplibre-gl |
+| **MapLibre GL JS** | Web map rendering | Open-source Mapbox GL fork, vector tiles (via vue-maplibre-gl) |
 | **Flutter** | Mobile (Android + iOS) | Single codebase, native performance, offline support |
 | **flutter_map** | Mobile map rendering | Flutter-native, OSM support |
 
@@ -1639,24 +1639,23 @@ oolimpica/
 │   └── examples/                # Example custom activities
 │
 ├── frontend/
-│   ├── web/                     # SvelteKit web application
+│   ├── web/                     # Nuxt 3 web application
 │   │   ├── package.json
-│   │   ├── svelte.config.js
-│   │   ├── src/
-│   │   │   ├── lib/             # Shared components and utilities
-│   │   │   │   ├── components/  # UI components
-│   │   │   │   ├── stores/      # Svelte stores
-│   │   │   │   ├── api/         # API client
-│   │   │   │   ├── maps/        # Map components (MapLibre)
-│   │   │   │   ├── designer/    # Activity designer components
-│   │   │   │   ├── tracking/    # Live tracking components
-│   │   │   │   └── offline/     # Offline/sync logic
-│   │   │   ├── routes/          # SvelteKit routes
-│   │   │   └── service-worker.ts
-│   │   └── static/
-│   └── support-ui/              # Technical support dashboard (SvelteKit)
+│   │   ├── nuxt.config.ts
+│   │   ├── app.vue
+│   │   ├── pages/               # Nuxt file-based routing
+│   │   ├── components/          # Vue components
+│   │   ├── composables/         # Vue composables (useAuth, useTracking, etc.)
+│   │   ├── stores/              # Pinia stores
+│   │   ├── plugins/             # Nuxt plugins (API client, maps, etc.)
+│   │   ├── middleware/          # Route middleware (auth guards)
+│   │   ├── layouts/             # App layouts (default, dashboard, auth)
+│   │   ├── assets/              # Static assets, SCSS
+│   │   ├── server/              # Nuxt server routes (SSR)
+│   │   └── public/
+│   └── support-ui/              # Technical support dashboard (Nuxt 3)
 │       ├── package.json
-│       └── src/
+│       └── nuxt.config.ts
 │
 ├── mobile/
 │   └── flutter/                 # Flutter mobile application

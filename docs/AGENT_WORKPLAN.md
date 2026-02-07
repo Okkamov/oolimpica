@@ -151,7 +151,7 @@ The Conductor:
 |-------|------|---------------|--------|
 | **W1** | **Rust Core** | Rust systems programming, async, database | `ool-auth`, `ool-iam`, `ool-audit`, `ool-ir`, `ool-scoring` |
 | **W2** | **Rust Features** | Rust application logic, REST APIs, CRUD | `ool-activity`, `ool-designer`, `ool-tracking`, `ool-oracle`, `ool-maps` |
-| **W3** | **Frontend** | Svelte/TypeScript, UI/UX, offline | `frontend/web`, `frontend/support-ui`, Flutter foundations |
+| **W3** | **Frontend** | Vue 3/TypeScript, UI/UX, offline | `frontend/web`, `frontend/support-ui`, Flutter foundations |
 | **W4** | **Python & Infra** | Python services, DevOps, CI/CD | `services/*`, `infra/*`, `proto/*` codegen, Docker |
 
 **Worker mindset:** "My job is to make the red tests green. The tests ARE the spec. I read them, understand what's expected, and write the minimum implementation to make them pass."
@@ -419,7 +419,7 @@ ACCEPTANCE:
 
 ```
 SETUP:
-  frontend/web/ — SvelteKit + TypeScript + Vitest + Playwright
+  frontend/web/ — Nuxt 3 + Vue 3 + TypeScript + Vitest + Playwright
 
 TESTS TO WRITE AND MAKE PASS:
   frontend/web/src/lib/api/client.test.ts      — API client unit tests (mocked fetch)
@@ -1062,7 +1062,7 @@ After each wave's GREEN phase completes:
 | Tool | Purpose |
 |------|---------|
 | Vitest | Unit tests for stores, utilities, API client |
-| Svelte Testing Library | Component unit tests |
+| Vue Test Utils | Component unit tests |
 | Playwright | E2E tests (wizard flow, tracking view, auth flow) |
 | MSW (Mock Service Worker) | Mock API for frontend tests |
 

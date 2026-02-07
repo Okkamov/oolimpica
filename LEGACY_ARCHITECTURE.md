@@ -9,7 +9,7 @@ Consolidated architecture with a clear control-plane vs realtime/data-plane spli
 - **Tracking sources**: smartphone + track-file upload first; other sensors/telemetry via plugins; Activities define allowed sources and Oracles.
 - **Offline required**: tracking and designer edits must work offline and sync safely.
 - **High-load**: up to **1M realtime users** with startup-friendly footprint.
-- **Stack**: **Rust + Python** backend, **Svelte** web, **Flutter** mobile, **PostgreSQL (+ PostGIS/Timescale)**, **Redis**, **NATS JetStream** (Kafka later), **S3-compatible object storage**.
+- **Stack**: **Rust + Python** backend, **Vue 3 (Nuxt 3)** web, **Flutter** mobile, **PostgreSQL (+ PostGIS/Timescale)**, **Redis**, **NATS JetStream** (Kafka later), **S3-compatible object storage**.
 - **AuthN/MFA**: email + password + **TOTP** minimum.
 
 ---
@@ -18,7 +18,7 @@ Consolidated architecture with a clear control-plane vs realtime/data-plane spli
 ```mermaid
 flowchart LR
   subgraph Clients
-    Web[Svelte Web/PWA]
+    Web[Vue 3 Web/PWA]
     Mobile[Flutter]
   end
 
@@ -180,7 +180,7 @@ flowchart LR
 - **Primary tracking sources**: smartphone tracking + track-file upload (GPX/FIT/TCX). Other sources are connected via **plugins**.
 - **Activity-defined sources**: each Activity specifies acceptable sources (track, sensors, telemetry), plus Oracles.
 - **High-load**: up to **1M real-time users**; cost-sensitive early stage; must scale flexibly.
-- **Tech stack**: **Rust + Python** backend, **Svelte** frontend, mobile via **Flutter** (recommended), **PostgreSQL (+ extensions)** initially with a migration path to other DBMS later.
+- **Tech stack**: **Rust + Python** backend, **Vue 3 (Nuxt 3)** frontend, mobile via **Flutter** (recommended), **PostgreSQL (+ extensions)** initially with a migration path to other DBMS later.
 - **AuthN/MFA minimum**: email + password + **TOTP**.
 - **Offline mode required**: Live Tracking must continue recording locally; Activity Designer must fully function offline with sync.
 
@@ -193,7 +193,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph Clients
-    Web[Svelte Web/PWA]
+    Web[Vue 3 Web/PWA]
     Mobile[Flutter Mobile]
   end
 
