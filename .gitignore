@@ -29,9 +29,13 @@ mobile/flutter/build/
 # ─── IDE ──────────────────────────────────────────────────────────
 .idea/
 .vscode/
+.cursor/worktrees.json
 *.swp
 *.swo
 *~
+
+# ─── Generated (npm setup) ───────────────────────────────────────
+package-lock.json
 
 # ─── OS ───────────────────────────────────────────────────────────
 .DS_Store
