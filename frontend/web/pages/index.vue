@@ -1,7 +1,12 @@
 <template>
   <main>
     <h1 data-testid="app-title">{{ title }}</h1>
-    <p>Wave F0 scaffold in progress.</p>
+    <p>Competition platform web frontend.</p>
+    <nav>
+      <NuxtLink to="/auth/register">Register</NuxtLink>
+      <NuxtLink to="/auth/login">Login</NuxtLink>
+      <NuxtLink to="/dashboard">Dashboard</NuxtLink>
+    </nav>
   </main>
 </template>
 
