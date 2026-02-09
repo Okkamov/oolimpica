@@ -5,17 +5,25 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
-    "test:unit": "vitest run",
-    "test:e2e": "playwright test"
+    "test:unit": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "check": "nuxt typecheck && npm run test:unit"
   },
   "dependencies": {
+    "@pinia/nuxt": "^0.10.1",
     "nuxt": "^3.13.2",
-    "vue": "^3.5.13",
-    "pinia": "^2.3.1"
+    "pinia": "^3.0.1",
+    "vue": "^3.5.13"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.1",
+    "@types/node": "^25.2.2",
+    "@vitest/coverage-v8": "^2.1.8",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^15.11.7",
+    "msw": "^2.7.2",
     "typescript": "^5.7.3",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "vue-tsc": "^3.2.4"
   }
 }

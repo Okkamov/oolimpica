@@ -1,9 +1,10 @@
 import { canActivateProtectedRoute } from "./auth.guard";
+import { useAuthStore } from "~/stores/auth.store";
 
 export default defineNuxtRouteMiddleware((to) => {
-  // TODO(F0->F2): connect with auth store.
+  const authStore = useAuthStore();
   const allowed = canActivateProtectedRoute(
-    { isAuthenticated: false },
+    { isAuthenticated: authStore.isAuthenticated },
     to.path
   );
 

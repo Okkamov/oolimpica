@@ -1,8 +1,34 @@
 import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "~": fileURLToPath(new URL(".", import.meta.url))
+    }
+  },
   test: {
-    include: ["tests/unit/**/*.test.ts"],
-    environment: "node"
+    include: ["tests/**/*.test.ts"],
+    environment: "node",
+    environmentMatchGlobs: [["tests/component/**/*.test.ts", "happy-dom"]],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html"],
+      all: false,
+      exclude: [
+        "tests/**",
+        "**/*.vue",
+        "nuxt.config.ts",
+        "playwright.config.ts",
+        "composables/**",
+        "middleware/auth.global.ts"
+      ],
+      thresholds: {
+        lines: 75,
+        statements: 75,
+        branches: 70,
+        functions: 75
+      }
+    }
   }
 });
