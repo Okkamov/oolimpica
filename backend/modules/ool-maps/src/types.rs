@@ -151,10 +151,7 @@ impl GeoPoint {
     /// Returns `Ok(())` if valid, or an error description if not.
     pub fn validate(&self) -> Result<(), String> {
         if !(-90.0..=90.0).contains(&self.lat) {
-            return Err(format!(
-                "latitude {} is out of range [-90, 90]",
-                self.lat
-            ));
+            return Err(format!("latitude {} is out of range [-90, 90]", self.lat));
         }
         if !(-180.0..=180.0).contains(&self.lon) {
             return Err(format!(

@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex};
 
 use ool_db::{CommunityRepository, DbError};
 use ool_domain::{Community, CommunityId, NewCommunity, UserId};
-use ool_social::error::SocialError;
 use ool_social::CommunityService;
+use ool_social::error::SocialError;
 
 use chrono::Utc;
 
@@ -55,17 +55,11 @@ impl CommunityRepository for MockCommunityRepo {
         Ok(self.communities.lock().unwrap().get(&id).cloned())
     }
 
-    async fn add_member(
-        &self,
-        community_id: CommunityId,
-        user_id: UserId,
-    ) -> Result<(), DbError> {
+    async fn add_member(&self, community_id: CommunityId, user_id: UserId) -> Result<(), DbError> {
         let mut members = self.members.lock().unwrap();
         let set = members.entry(community_id).or_default();
         if !set.insert(user_id) {
-            return Err(DbError::UniqueViolation(
-                "user is already a member".into(),
-            ));
+            return Err(DbError::UniqueViolation("user is already a member".into()));
         }
         // Bump member count.
         if let Some(c) = self.communities.lock().unwrap().get_mut(&community_id) {

@@ -8,7 +8,7 @@ use ool_maps::geo::haversine_distance;
 use ool_maps::repository::MapsRepository;
 use ool_maps::service::MapsService;
 use ool_maps::types::{
-    Geofence, GeofenceId, GeoPoint, NewRoute, PoiType, PointOfInterest, Route, RouteId,
+    GeoPoint, Geofence, GeofenceId, NewRoute, PoiType, PointOfInterest, Route, RouteId,
 };
 
 // ── Mock repository ─────────────────────────────────────────────────────
@@ -115,9 +115,7 @@ fn create_route_fails_with_fewer_than_two_waypoints() {
         let user = UserId::new();
 
         // Zero waypoints.
-        let result = service
-            .create_route(user, make_new_route(vec![]))
-            .await;
+        let result = service.create_route(user, make_new_route(vec![])).await;
         assert!(result.is_err());
 
         // One waypoint.

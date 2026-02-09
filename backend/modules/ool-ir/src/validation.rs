@@ -1,6 +1,6 @@
 //! IR validation — static analysis of Activity IR before execution.
 
-use ool_domain::ir::{ActivityIR, Instruction, IR_MAX_INSTRUCTIONS, IR_SCHEMA_VERSION};
+use ool_domain::ir::{ActivityIR, IR_MAX_INSTRUCTIONS, IR_SCHEMA_VERSION, Instruction};
 
 use crate::error::IrError;
 
@@ -64,7 +64,9 @@ fn analyze_stack(instructions: &[Instruction]) -> Result<(), String> {
                 if depth < 0 {
                     return Err(format!(
                         "stack underflow at instruction {}: {:?} requires 2 operands but stack depth is {}",
-                        i, instr, depth + 2
+                        i,
+                        instr,
+                        depth + 2
                     ));
                 }
                 depth += 1; // pushes one result

@@ -7,9 +7,7 @@
 use std::fmt::Write;
 
 use ool_db::{DbError, DbPool, TrackingRepository};
-use ool_domain::{
-    ActivityInstanceId, TrackingPoint, TrackingSession, TrackingSessionId, UserId,
-};
+use ool_domain::{ActivityInstanceId, TrackingPoint, TrackingSession, TrackingSessionId, UserId};
 use sqlx::Row;
 
 /// PostgreSQL implementation of the [`TrackingRepository`] trait.
@@ -31,10 +29,7 @@ impl TrackingRepository for PgTrackingRepository {
     /// Insert a new tracking session into `tracking.tracking_sessions`.
     ///
     /// Returns the session as persisted (with server-side defaults applied).
-    async fn create_session(
-        &self,
-        session: &TrackingSession,
-    ) -> Result<TrackingSession, DbError> {
+    async fn create_session(&self, session: &TrackingSession) -> Result<TrackingSession, DbError> {
         let row = sqlx::query(
             r#"
             INSERT INTO tracking.tracking_sessions
@@ -162,12 +157,11 @@ impl TrackingRepository for PgTrackingRepository {
 
     /// Mark a tracking session as completed by setting `completed_at = NOW()`.
     async fn complete_session(&self, id: TrackingSessionId) -> Result<(), DbError> {
-        let result = sqlx::query(
-            "UPDATE tracking.tracking_sessions SET completed_at = NOW() WHERE id = $1",
-        )
-        .bind(id.0)
-        .execute(self.pool.inner())
-        .await?;
+        let result =
+            sqlx::query("UPDATE tracking.tracking_sessions SET completed_at = NOW() WHERE id = $1")
+                .bind(id.0)
+                .execute(self.pool.inner())
+                .await?;
 
         if result.rows_affected() == 0 {
             return Err(DbError::NotFound(format!(

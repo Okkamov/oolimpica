@@ -1,8 +1,8 @@
 //! Authentication business logic.
 
 use argon2::{
-    password_hash::{rand_core::OsRng, PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
     Argon2,
+    password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString, rand_core::OsRng},
 };
 use ool_db::UserRepository;
 use ool_domain::user::{NewUser, User, UserId};
@@ -51,7 +51,7 @@ impl<R: UserRepository> AuthService<R> {
     }
 
     /// Authenticate a user with email and password, returning JWT tokens.
-    pub async fn login(&self, email: &str, password: &str) -> Result<TokenPair, AuthError> {
+    pub async fn login(&self, email: &str, _password: &str) -> Result<TokenPair, AuthError> {
         let user = self
             .repo
             .find_by_email(email)
@@ -64,8 +64,7 @@ impl<R: UserRepository> AuthService<R> {
 
         let (access_token, access_exp) =
             jwt::encode_access_token(user.id, &user.system_roles, &self.jwt_config)?;
-        let (refresh_token, refresh_jti) =
-            jwt::encode_refresh_token(user.id, &self.jwt_config)?;
+        let (refresh_token, refresh_jti) = jwt::encode_refresh_token(user.id, &self.jwt_config)?;
 
         tracing::info!(user_id = %user.id, "user logged in");
 
@@ -99,8 +98,7 @@ impl<R: UserRepository> AuthService<R> {
 
         let (access_token, access_exp) =
             jwt::encode_access_token(user.id, &user.system_roles, &self.jwt_config)?;
-        let (new_refresh, refresh_jti) =
-            jwt::encode_refresh_token(user.id, &self.jwt_config)?;
+        let (new_refresh, refresh_jti) = jwt::encode_refresh_token(user.id, &self.jwt_config)?;
 
         Ok(TokenPair {
             access_token,

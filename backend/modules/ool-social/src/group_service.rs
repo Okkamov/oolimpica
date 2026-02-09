@@ -1,7 +1,7 @@
 //! Group service — business logic for hierarchical group management.
 
 use ool_db::GroupRepository;
-use ool_domain::{Group, GroupChildType, GroupId, NewGroup, UserId, GROUP_DEPTH_SOFT_CAP};
+use ool_domain::{GROUP_DEPTH_SOFT_CAP, Group, GroupChildType, GroupId, NewGroup, UserId};
 use uuid::Uuid;
 
 use crate::error::SocialError;
@@ -19,11 +19,7 @@ impl<R: GroupRepository> GroupService<R> {
     }
 
     /// Create a new group owned by `owner_id`.
-    pub async fn create(
-        &self,
-        owner_id: UserId,
-        new: &NewGroup,
-    ) -> Result<Group, SocialError> {
+    pub async fn create(&self, owner_id: UserId, new: &NewGroup) -> Result<Group, SocialError> {
         let group = self.repo.create_group(owner_id, new).await?;
         Ok(group)
     }
@@ -80,19 +76,13 @@ impl<R: GroupRepository> GroupService<R> {
     }
 
     /// Get all ancestor groups of the given entity.
-    pub async fn get_ancestors(
-        &self,
-        entity_id: Uuid,
-    ) -> Result<Vec<GroupId>, SocialError> {
+    pub async fn get_ancestors(&self, entity_id: Uuid) -> Result<Vec<GroupId>, SocialError> {
         let ancestors = self.repo.get_ancestors(entity_id).await?;
         Ok(ancestors)
     }
 
     /// Get all descendant entities of the given group.
-    pub async fn get_descendants(
-        &self,
-        group_id: GroupId,
-    ) -> Result<Vec<Uuid>, SocialError> {
+    pub async fn get_descendants(&self, group_id: GroupId) -> Result<Vec<Uuid>, SocialError> {
         let descendants = self.repo.get_descendants(group_id).await?;
         Ok(descendants)
     }

@@ -53,10 +53,7 @@ impl<R: ModerationRepository> ModerationService<R> {
     }
 
     /// Retrieve a single report by its ID.
-    pub async fn get_report(
-        &self,
-        report_id: ReportId,
-    ) -> Result<ContentReport, ModerationError> {
+    pub async fn get_report(&self, report_id: ReportId) -> Result<ContentReport, ModerationError> {
         self.repo
             .find_report_by_id(report_id)
             .await

@@ -9,9 +9,8 @@ use ool_activity::service::ActivityService;
 use ool_db::{ActivityFilter, ActivityRepository, DbError};
 use ool_domain::activity::{
     ActivityDefinition, ActivityDefinitionState, ActivityId, ActivityInstance, ActivityInstanceId,
-    ActivityState, ActivityType, Locality, NewActivityDefinition, Openness,
-    RankOrder, RoleDefinition, ScoringConfig, ScoringParameter, ScoringParameterType, SportId,
-    TimeConstraint,
+    ActivityState, ActivityType, Locality, NewActivityDefinition, Openness, RankOrder,
+    RoleDefinition, ScoringConfig, ScoringParameter, ScoringParameterType, SportId, TimeConstraint,
 };
 use ool_domain::user::UserId;
 
@@ -82,9 +81,7 @@ impl ActivityRepository for MockActivityRepository {
             .values()
             .filter(|d| {
                 filter.sport_id.is_none_or(|sid| d.sport_id == sid)
-                    && filter
-                        .activity_type
-                        .is_none_or(|at| d.activity_type == at)
+                    && filter.activity_type.is_none_or(|at| d.activity_type == at)
                     && filter.state.is_none_or(|st| d.state == st)
                     && filter.author_id.is_none_or(|aid| d.author_id == aid)
             })

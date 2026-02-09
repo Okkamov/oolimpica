@@ -256,7 +256,10 @@ impl ActivityState {
     }
 
     /// Attempt to transition; returns the new state or an error.
-    pub fn transition(self, target: ActivityState) -> Result<ActivityState, crate::error::DomainError> {
+    pub fn transition(
+        self,
+        target: ActivityState,
+    ) -> Result<ActivityState, crate::error::DomainError> {
         if self.can_transition_to(target) {
             Ok(target)
         } else {

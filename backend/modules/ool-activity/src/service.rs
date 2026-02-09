@@ -47,10 +47,7 @@ impl<R: ActivityRepository> ActivityService<R> {
     ///
     /// Transitions `Draft -> Published`. Returns an error if the definition
     /// is not in `Draft` state.
-    pub async fn publish_definition(
-        &self,
-        activity_id: ActivityId,
-    ) -> Result<(), ActivityError> {
+    pub async fn publish_definition(&self, activity_id: ActivityId) -> Result<(), ActivityError> {
         let definition = self
             .repo
             .find_definition_by_id(activity_id)
@@ -77,10 +74,7 @@ impl<R: ActivityRepository> ActivityService<R> {
     ///
     /// Transitions `Published -> Deprecated`. Returns an error if the definition
     /// is not in `Published` state.
-    pub async fn deprecate_definition(
-        &self,
-        activity_id: ActivityId,
-    ) -> Result<(), ActivityError> {
+    pub async fn deprecate_definition(&self, activity_id: ActivityId) -> Result<(), ActivityError> {
         let definition = self
             .repo
             .find_definition_by_id(activity_id)

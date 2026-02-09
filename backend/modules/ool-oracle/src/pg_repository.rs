@@ -55,10 +55,7 @@ impl OracleRepository for PgOracleRepository {
     /// Look up an oracle registration by its unique identifier.
     ///
     /// Returns `None` when no registration with the given ID exists.
-    async fn find_oracle_by_id(
-        &self,
-        id: OracleId,
-    ) -> Result<Option<OracleRegistration>, DbError> {
+    async fn find_oracle_by_id(&self, id: OracleId) -> Result<Option<OracleRegistration>, DbError> {
         let row = sqlx::query(
             r#"
             SELECT id, user_id, activity_id, name, message_schema, is_active, created_at

@@ -112,10 +112,7 @@ impl AuditRepository for PgAuditRepository {
             builder.push_bind(offset);
         }
 
-        let rows = builder
-            .build()
-            .fetch_all(&self.pool)
-            .await?;
+        let rows = builder.build().fetch_all(&self.pool).await?;
 
         Ok(rows.into_iter().map(map_audit_row).collect())
     }

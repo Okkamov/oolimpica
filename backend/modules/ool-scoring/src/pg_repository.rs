@@ -2,8 +2,8 @@
 //!
 //! Uses `sqlx` with manual row mapping against the `scoring` schema.
 
-use ool_db::{DbError, ScoreRepository};
 use ool_db::pool::DbPool;
+use ool_db::{DbError, ScoreRepository};
 use ool_domain::activity::ActivityInstanceId;
 use ool_domain::scoring::{LeaderboardEntry, Score};
 use ool_domain::user::UserId;
@@ -81,13 +81,11 @@ impl ScoreRepository for PgScoreRepository {
         rows.iter()
             .map(|row| {
                 Ok(LeaderboardEntry {
-                    rank: row.try_get::<i32, _>("rank").map_err(sqlx::Error::from)? as u32,
-                    user_id: UserId(
-                        row.try_get::<Uuid, _>("user_id").map_err(sqlx::Error::from)?,
-                    ),
-                    display_name: row.try_get("display_name").map_err(sqlx::Error::from)?,
-                    score: row.try_get("score").map_err(sqlx::Error::from)?,
-                    updated_at: row.try_get("updated_at").map_err(sqlx::Error::from)?,
+                    rank: row.try_get::<i32, _>("rank")? as u32,
+                    user_id: UserId(row.try_get::<Uuid, _>("user_id")?),
+                    display_name: row.try_get("display_name")?,
+                    score: row.try_get("score")?,
+                    updated_at: row.try_get("updated_at")?,
                 })
             })
             .collect()

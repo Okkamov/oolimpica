@@ -3,8 +3,8 @@
 //! Uses `sqlx` with manual row mapping against the `support` schema.
 
 use chrono::{DateTime, Utc};
-use ool_db::pool::DbPool;
 use ool_db::DbError;
+use ool_db::pool::DbPool;
 use ool_domain::user::UserId;
 use sqlx::Row;
 use uuid::Uuid;
@@ -72,9 +72,7 @@ fn text_to_priority(text: &str) -> Result<TicketPriority, DbError> {
         "normal" => Ok(TicketPriority::Normal),
         "high" => Ok(TicketPriority::High),
         "critical" => Ok(TicketPriority::Critical),
-        other => Err(DbError::Query(format!(
-            "unknown ticket priority: {other}"
-        ))),
+        other => Err(DbError::Query(format!("unknown ticket priority: {other}"))),
     }
 }
 
@@ -109,9 +107,9 @@ fn text_to_category(text: &str) -> Option<TicketCategory> {
 /// The `category` is recovered from the `description` column where it is
 /// stored as a snake_case text tag.
 fn map_ticket_row(row: &sqlx::postgres::PgRow) -> Result<Ticket, DbError> {
-    let status_text: String = row.try_get("status").map_err(sqlx::Error::from)?;
-    let priority_text: String = row.try_get("priority").map_err(sqlx::Error::from)?;
-    let description: Option<String> = row.try_get("description").map_err(sqlx::Error::from)?;
+    let status_text: String = row.try_get("status")?;
+    let priority_text: String = row.try_get("priority")?;
+    let description: Option<String> = row.try_get("description")?;
 
     let category = description
         .as_deref()
@@ -119,28 +117,15 @@ fn map_ticket_row(row: &sqlx::postgres::PgRow) -> Result<Ticket, DbError> {
         .unwrap_or(TicketCategory::Other);
 
     Ok(Ticket {
-        id: TicketId(
-            row.try_get::<Uuid, _>("id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        user_id: UserId(
-            row.try_get::<Uuid, _>("reporter_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        assigned_agent_id: row
-            .try_get::<Option<Uuid>, _>("assigned_to")
-            .map_err(sqlx::Error::from)?
-            .map(UserId),
+        id: TicketId(row.try_get::<Uuid, _>("id")?),
+        user_id: UserId(row.try_get::<Uuid, _>("reporter_id")?),
+        assigned_agent_id: row.try_get::<Option<Uuid>, _>("assigned_to")?.map(UserId),
         category,
         priority: text_to_priority(&priority_text)?,
         status: text_to_status(&status_text)?,
-        subject: row.try_get("subject").map_err(sqlx::Error::from)?,
-        created_at: row
-            .try_get::<DateTime<Utc>, _>("created_at")
-            .map_err(sqlx::Error::from)?,
-        updated_at: row
-            .try_get::<DateTime<Utc>, _>("updated_at")
-            .map_err(sqlx::Error::from)?,
+        subject: row.try_get("subject")?,
+        created_at: row.try_get::<DateTime<Utc>, _>("created_at")?,
+        updated_at: row.try_get::<DateTime<Utc>, _>("updated_at")?,
         resolved_at: None, // not stored in the database
     })
 }
@@ -148,23 +133,12 @@ fn map_ticket_row(row: &sqlx::postgres::PgRow) -> Result<Ticket, DbError> {
 /// Map a [`sqlx::postgres::PgRow`] from `support.ticket_messages` into a [`TicketMessage`].
 fn map_message_row(row: &sqlx::postgres::PgRow) -> Result<TicketMessage, DbError> {
     Ok(TicketMessage {
-        id: TicketMessageId(
-            row.try_get::<Uuid, _>("id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        ticket_id: TicketId(
-            row.try_get::<Uuid, _>("ticket_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        author_id: UserId(
-            row.try_get::<Uuid, _>("sender_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        body: row.try_get("content").map_err(sqlx::Error::from)?,
-        is_internal: row.try_get("is_internal").map_err(sqlx::Error::from)?,
-        created_at: row
-            .try_get::<DateTime<Utc>, _>("created_at")
-            .map_err(sqlx::Error::from)?,
+        id: TicketMessageId(row.try_get::<Uuid, _>("id")?),
+        ticket_id: TicketId(row.try_get::<Uuid, _>("ticket_id")?),
+        author_id: UserId(row.try_get::<Uuid, _>("sender_id")?),
+        body: row.try_get("content")?,
+        is_internal: row.try_get("is_internal")?,
+        created_at: row.try_get::<DateTime<Utc>, _>("created_at")?,
     })
 }
 
@@ -279,10 +253,7 @@ impl SupportRepository for PgSupportRepository {
         .await?;
 
         if result.rows_affected() == 0 {
-            return Err(DbError::NotFound(format!(
-                "ticket {} not found",
-                ticket.id
-            )));
+            return Err(DbError::NotFound(format!("ticket {} not found", ticket.id)));
         }
 
         Ok(())
@@ -312,10 +283,7 @@ impl SupportRepository for PgSupportRepository {
     }
 
     /// List all messages for a ticket, ordered by creation time ascending.
-    async fn list_messages(
-        &self,
-        ticket_id: TicketId,
-    ) -> Result<Vec<TicketMessage>, DbError> {
+    async fn list_messages(&self, ticket_id: TicketId) -> Result<Vec<TicketMessage>, DbError> {
         let rows = sqlx::query(
             r#"
             SELECT id, ticket_id, sender_id, content, is_internal, created_at

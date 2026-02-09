@@ -10,8 +10,7 @@ use uuid::Uuid;
 use ool_domain::user::UserId;
 
 use crate::types::{
-    Ticket, TicketCategory, TicketId, TicketMessage, TicketMessageId, TicketPriority,
-    TicketStatus,
+    Ticket, TicketCategory, TicketId, TicketMessage, TicketMessageId, TicketPriority, TicketStatus,
 };
 
 // ── Request DTOs ────────────────────────────────────────────────────────

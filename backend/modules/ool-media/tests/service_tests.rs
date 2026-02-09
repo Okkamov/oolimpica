@@ -9,7 +9,7 @@ use ool_domain::user::UserId;
 use ool_media::repository::MediaRepository;
 use ool_media::service::MediaService;
 use ool_media::types::{
-    MediaAsset, MediaId, MediaType, ProcessingStatus, UploadRequest, MAX_FILE_SIZE,
+    MAX_FILE_SIZE, MediaAsset, MediaId, MediaType, ProcessingStatus, UploadRequest,
 };
 
 // ── Mock Repository ─────────────────────────────────────────────────────
@@ -181,10 +181,7 @@ fn reject_file_too_large() {
         let result = service.initiate_upload(UserId::new(), request).await;
         assert!(result.is_err());
         let msg = result.unwrap_err().to_string();
-        assert!(
-            msg.contains("too large"),
-            "should mention too large: {msg}"
-        );
+        assert!(msg.contains("too large"), "should mention too large: {msg}");
     });
 }
 

@@ -67,10 +67,7 @@ impl ForumRepository for MockForumRepo {
         Ok(thread)
     }
 
-    async fn find_thread_by_id(
-        &self,
-        id: ThreadId,
-    ) -> Result<Option<ForumThread>, DbError> {
+    async fn find_thread_by_id(&self, id: ThreadId) -> Result<Option<ForumThread>, DbError> {
         let state = self.state.lock().unwrap();
         Ok(state.threads.iter().find(|t| t.id == id).cloned())
     }
@@ -236,7 +233,10 @@ fn test_cannot_reply_to_locked_thread() {
             body: "This should not go through.".into(),
             parent_post_id: None,
         };
-        let err = svc.reply(thread.id, UserId::new(), &reply).await.unwrap_err();
+        let err = svc
+            .reply(thread.id, UserId::new(), &reply)
+            .await
+            .unwrap_err();
 
         assert!(
             matches!(err, ool_forum::ForumError::Locked(_)),

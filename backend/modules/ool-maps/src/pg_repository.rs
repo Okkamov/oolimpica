@@ -5,8 +5,8 @@
 //! through GeoJSON for transport between Rust and the database.
 
 use chrono::{DateTime, Utc};
-use ool_db::pool::DbPool;
 use ool_db::DbError;
+use ool_db::pool::DbPool;
 use ool_domain::activity::ActivityId;
 use ool_domain::user::UserId;
 use sqlx::Row;
@@ -102,11 +102,10 @@ fn route_properties(description: &Option<String>, created_by: UserId) -> serde_j
 ///
 /// Expects the query to alias `ST_AsGeoJSON(geometry)` as `geojson`.
 fn map_route_row(row: &sqlx::postgres::PgRow) -> Result<Route, DbError> {
-    let geojson: String = row.try_get("geojson").map_err(sqlx::Error::from)?;
+    let geojson: String = row.try_get("geojson")?;
     let waypoints = geojson_to_waypoints(&geojson)?;
 
-    let properties: serde_json::Value =
-        row.try_get("properties").map_err(sqlx::Error::from)?;
+    let properties: serde_json::Value = row.try_get("properties")?;
 
     let description = properties
         .get("description")
@@ -120,23 +119,17 @@ fn map_route_row(row: &sqlx::postgres::PgRow) -> Result<Route, DbError> {
         .map(UserId)
         .unwrap_or_else(|| UserId(Uuid::nil()));
 
-    let activity_id: Option<Uuid> = row
-        .try_get("activity_def_id")
-        .map_err(sqlx::Error::from)?;
+    let activity_id: Option<Uuid> = row.try_get("activity_def_id")?;
 
     Ok(Route {
-        id: RouteId(row.try_get::<Uuid, _>("id").map_err(sqlx::Error::from)?),
-        name: row.try_get("name").map_err(sqlx::Error::from)?,
+        id: RouteId(row.try_get::<Uuid, _>("id")?),
+        name: row.try_get("name")?,
         description,
         activity_id: activity_id.map(ActivityId),
         waypoints,
-        total_distance_meters: row
-            .try_get("distance_meters")
-            .map_err(sqlx::Error::from)?,
+        total_distance_meters: row.try_get("distance_meters")?,
         created_by,
-        created_at: row
-            .try_get::<DateTime<Utc>, _>("created_at")
-            .map_err(sqlx::Error::from)?,
+        created_at: row.try_get::<DateTime<Utc>, _>("created_at")?,
     })
 }
 
@@ -168,20 +161,18 @@ fn sequence_to_poi_type(seq: i32) -> PoiType {
 ///
 /// The query must alias `ST_X(location)` as `lon` and `ST_Y(location)` as `lat`.
 fn map_poi_row(row: &sqlx::postgres::PgRow) -> Result<PointOfInterest, DbError> {
-    let lon: f64 = row.try_get("lon").map_err(sqlx::Error::from)?;
-    let lat: f64 = row.try_get("lat").map_err(sqlx::Error::from)?;
-    let seq: i32 = row.try_get("sequence_order").map_err(sqlx::Error::from)?;
+    let lon: f64 = row.try_get("lon")?;
+    let lat: f64 = row.try_get("lat")?;
+    let seq: i32 = row.try_get("sequence_order")?;
 
     Ok(PointOfInterest {
-        id: PoiId(row.try_get::<Uuid, _>("id").map_err(sqlx::Error::from)?),
-        name: row.try_get("name").map_err(sqlx::Error::from)?,
+        id: PoiId(row.try_get::<Uuid, _>("id")?),
+        name: row.try_get("name")?,
         description: None, // not stored in `maps.checkpoints`
         location: GeoPoint::new(lat, lon),
         poi_type: sequence_to_poi_type(seq),
         created_by: UserId(Uuid::nil()), // not stored in `maps.checkpoints`
-        created_at: row
-            .try_get::<DateTime<Utc>, _>("created_at")
-            .map_err(sqlx::Error::from)?,
+        created_at: row.try_get::<DateTime<Utc>, _>("created_at")?,
     })
 }
 

@@ -3,7 +3,7 @@
 use ool_maps::geo::{
     closest_point_on_route, haversine_distance, point_in_geofence, route_total_distance,
 };
-use ool_maps::types::{Geofence, GeofenceId, GeoPoint};
+use ool_maps::types::{GeoPoint, Geofence, GeofenceId};
 
 // ── Haversine distance ──────────────────────────────────────────────────
 
@@ -45,10 +45,7 @@ fn haversine_antipodal_points() {
     let south = GeoPoint::new(-90.0, 0.0);
     let d = haversine_distance(&north, &south);
     let expected = std::f64::consts::PI * 6_371_000.0;
-    assert!(
-        (d - expected).abs() < 1.0,
-        "expected ~{expected}, got {d}"
-    );
+    assert!((d - expected).abs() < 1.0, "expected ~{expected}, got {d}");
 }
 
 #[test]
@@ -242,8 +239,5 @@ fn closest_point_multi_segment_picks_nearest() {
         closest.lon
     );
     // Distance should be essentially zero.
-    assert!(
-        dist < 100.0,
-        "expected near-zero distance, got {dist}"
-    );
+    assert!(dist < 100.0, "expected near-zero distance, got {dist}");
 }

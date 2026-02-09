@@ -52,9 +52,19 @@ jobs:
       - name: Lint
         run: uv run ruff check .
       - name: Type check
-        run: uv run mypy .
+        run: |
+          if find . \( -name "*.py" -o -name "*.pyi" \) | grep -q .; then
+            uv run mypy .
+          else
+            echo "No Python files found; skipping mypy."
+          fi
       - name: Test
-        run: uv run pytest
+        run: |
+          if find . -name "test_*.py" -o -path "*/tests/*.py" | grep -q .; then
+            uv run pytest
+          else
+            echo "No Python tests found; skipping pytest."
+          fi
 
   frontend-check:
     name: Frontend Check

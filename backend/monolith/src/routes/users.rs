@@ -4,8 +4,8 @@
 //! Profile-update and public-profile lookup are stubbed as 501 Not Implemented
 //! until the profile service is available.
 
-use axum::{extract::Path, http::StatusCode, routing::get, Json, Router};
-use serde_json::{json, Value};
+use axum::{Json, Router, extract::Path, http::StatusCode, routing::get};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::extractors::AuthUser;
@@ -14,10 +14,7 @@ use crate::state::SharedState;
 type ApiError = (StatusCode, Json<Value>);
 
 fn not_implemented(msg: &str) -> ApiError {
-    (
-        StatusCode::NOT_IMPLEMENTED,
-        Json(json!({"error": msg})),
-    )
+    (StatusCode::NOT_IMPLEMENTED, Json(json!({"error": msg})))
 }
 
 /// Build the `/users` router.

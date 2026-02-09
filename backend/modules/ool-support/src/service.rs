@@ -5,9 +5,7 @@ use ool_domain::user::UserId;
 
 use crate::error::SupportError;
 use crate::repository::SupportRepository;
-use crate::types::{
-    NewTicket, Ticket, TicketId, TicketMessage, TicketMessageId, TicketStatus,
-};
+use crate::types::{NewTicket, Ticket, TicketId, TicketMessage, TicketMessageId, TicketStatus};
 
 /// Service for managing the support ticket lifecycle.
 ///
@@ -72,10 +70,7 @@ impl<R: SupportRepository> SupportService<R> {
     }
 
     /// Retrieve a single ticket by its ID.
-    pub async fn get_ticket(
-        &self,
-        ticket_id: TicketId,
-    ) -> Result<Ticket, SupportError> {
+    pub async fn get_ticket(&self, ticket_id: TicketId) -> Result<Ticket, SupportError> {
         self.repo
             .find_ticket_by_id(ticket_id)
             .await
@@ -164,10 +159,7 @@ impl<R: SupportRepository> SupportService<R> {
     }
 
     /// Resolve a ticket, marking it as [`TicketStatus::Resolved`].
-    pub async fn resolve(
-        &self,
-        ticket_id: TicketId,
-    ) -> Result<(), SupportError> {
+    pub async fn resolve(&self, ticket_id: TicketId) -> Result<(), SupportError> {
         let mut ticket = self.get_ticket(ticket_id).await?;
         Self::ensure_not_closed(&ticket)?;
 
@@ -186,10 +178,7 @@ impl<R: SupportRepository> SupportService<R> {
     /// Close a ticket, marking it as [`TicketStatus::Closed`].
     ///
     /// Returns [`SupportError::AlreadyClosed`] if the ticket is already closed.
-    pub async fn close(
-        &self,
-        ticket_id: TicketId,
-    ) -> Result<(), SupportError> {
+    pub async fn close(&self, ticket_id: TicketId) -> Result<(), SupportError> {
         let mut ticket = self.get_ticket(ticket_id).await?;
         Self::ensure_not_closed(&ticket)?;
 
@@ -211,10 +200,7 @@ impl<R: SupportRepository> SupportService<R> {
     ///
     /// Only tickets in [`TicketStatus::Resolved`] or [`TicketStatus::Closed`]
     /// can be reopened.
-    pub async fn reopen(
-        &self,
-        ticket_id: TicketId,
-    ) -> Result<(), SupportError> {
+    pub async fn reopen(&self, ticket_id: TicketId) -> Result<(), SupportError> {
         let mut ticket = self.get_ticket(ticket_id).await?;
 
         match ticket.status {

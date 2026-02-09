@@ -83,24 +83,16 @@ impl ScoringEngine {
     /// - **Custom**: `data["value"]`
     fn extract_from_event(param_type: &ScoringParameterType, event: &ScoringEvent) -> f64 {
         match param_type {
-            ScoringParameterType::Time => {
-                Self::try_f64(&event.data, "time")
-                    .or_else(|| Self::try_f64(&event.data, "elapsed_seconds"))
-                    .unwrap_or(0.0)
-            }
-            ScoringParameterType::Distance => {
-                Self::try_f64(&event.data, "distance")
-                    .or_else(|| Self::try_f64(&event.data, "distance_meters"))
-                    .unwrap_or(0.0)
-            }
-            ScoringParameterType::Iterations => {
-                Self::try_f64(&event.data, "iterations")
-                    .or_else(|| Self::try_f64(&event.data, "count"))
-                    .unwrap_or(0.0)
-            }
-            ScoringParameterType::Custom => {
-                Self::try_f64(&event.data, "value").unwrap_or(0.0)
-            }
+            ScoringParameterType::Time => Self::try_f64(&event.data, "time")
+                .or_else(|| Self::try_f64(&event.data, "elapsed_seconds"))
+                .unwrap_or(0.0),
+            ScoringParameterType::Distance => Self::try_f64(&event.data, "distance")
+                .or_else(|| Self::try_f64(&event.data, "distance_meters"))
+                .unwrap_or(0.0),
+            ScoringParameterType::Iterations => Self::try_f64(&event.data, "iterations")
+                .or_else(|| Self::try_f64(&event.data, "count"))
+                .unwrap_or(0.0),
+            ScoringParameterType::Custom => Self::try_f64(&event.data, "value").unwrap_or(0.0),
         }
     }
 

@@ -4,7 +4,9 @@ use std::sync::{Arc, Mutex};
 
 use chrono::Utc;
 use ool_db::{DbError, ScoreRepository};
-use ool_domain::activity::{ActivityInstanceId, RankOrder, ScoringConfig, ScoringParameter, ScoringParameterType};
+use ool_domain::activity::{
+    ActivityInstanceId, RankOrder, ScoringConfig, ScoringParameter, ScoringParameterType,
+};
 use ool_domain::scoring::{LeaderboardEntry, Score, ScoringEvent};
 use ool_domain::user::UserId;
 use ool_scoring::service::ScoringService;
@@ -22,8 +24,7 @@ impl ScoreRepository for MockScoreRepo {
         let mut scores = self.scores.lock().unwrap();
         // Upsert: replace if same user + instance, otherwise push.
         if let Some(existing) = scores.iter_mut().find(|s| {
-            s.user_id == score.user_id
-                && s.activity_instance_id == score.activity_instance_id
+            s.user_id == score.user_id && s.activity_instance_id == score.activity_instance_id
         }) {
             *existing = score.clone();
         } else {

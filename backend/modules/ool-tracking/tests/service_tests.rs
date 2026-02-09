@@ -5,9 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use chrono::Utc;
 use ool_db::{DbError, TrackingRepository};
-use ool_domain::{
-    ActivityInstanceId, TrackingPoint, TrackingSession, TrackingSessionId, UserId,
-};
+use ool_domain::{ActivityInstanceId, TrackingPoint, TrackingSession, TrackingSessionId, UserId};
 use ool_tracking::service::TrackingService;
 
 // ── Mock Repository ─────────────────────────────────────────────────────
@@ -362,9 +360,11 @@ fn full_session_lifecycle() {
             power: None,
             extra: None,
         };
-        assert!(service
-            .ingest_points(session.id, vec![late_point])
-            .await
-            .is_err());
+        assert!(
+            service
+                .ingest_points(session.id, vec![late_point])
+                .await
+                .is_err()
+        );
     });
 }

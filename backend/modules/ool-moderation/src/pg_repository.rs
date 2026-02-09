@@ -2,8 +2,8 @@
 //!
 //! Uses `sqlx` with manual row mapping against the `moderation` schema.
 
-use ool_db::pool::DbPool;
 use ool_db::DbError;
+use ool_db::pool::DbPool;
 use ool_domain::moderation::{ContentReport, ReportId, ReportStatus};
 use ool_domain::user::UserId;
 use sqlx::Row;
@@ -50,23 +50,16 @@ fn text_to_enum<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, DbError
 /// Map a [`sqlx::postgres::PgRow`] to a [`ContentReport`].
 fn row_to_report(row: &sqlx::postgres::PgRow) -> Result<ContentReport, DbError> {
     Ok(ContentReport {
-        id: ReportId(row.try_get::<Uuid, _>("id").map_err(sqlx::Error::from)?),
-        reporter_id: UserId(
-            row.try_get::<Uuid, _>("reporter_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        target_type: row.try_get("target_type").map_err(sqlx::Error::from)?,
-        target_id: row.try_get("target_id").map_err(sqlx::Error::from)?,
-        reason: row.try_get("reason").map_err(sqlx::Error::from)?,
-        description: row.try_get("description").map_err(sqlx::Error::from)?,
-        tier: text_to_enum(
-            row.try_get::<&str, _>("tier").map_err(sqlx::Error::from)?,
-        )?,
-        status: text_to_enum(
-            row.try_get::<&str, _>("status").map_err(sqlx::Error::from)?,
-        )?,
-        created_at: row.try_get("created_at").map_err(sqlx::Error::from)?,
-        resolved_at: row.try_get("resolved_at").map_err(sqlx::Error::from)?,
+        id: ReportId(row.try_get::<Uuid, _>("id")?),
+        reporter_id: UserId(row.try_get::<Uuid, _>("reporter_id")?),
+        target_type: row.try_get("target_type")?,
+        target_id: row.try_get("target_id")?,
+        reason: row.try_get("reason")?,
+        description: row.try_get("description")?,
+        tier: text_to_enum(row.try_get::<&str, _>("tier")?)?,
+        status: text_to_enum(row.try_get::<&str, _>("status")?)?,
+        created_at: row.try_get("created_at")?,
+        resolved_at: row.try_get("resolved_at")?,
     })
 }
 
@@ -77,10 +70,7 @@ impl ModerationRepository for PgModerationRepository {
     ///
     /// The caller provides the full [`ContentReport`] (including its ID).
     /// The row is inserted and returned via `RETURNING *`.
-    async fn create_report(
-        &self,
-        report: &ContentReport,
-    ) -> Result<ContentReport, DbError> {
+    async fn create_report(&self, report: &ContentReport) -> Result<ContentReport, DbError> {
         let row = sqlx::query(
             r#"
             INSERT INTO moderation.content_reports (
@@ -111,16 +101,11 @@ impl ModerationRepository for PgModerationRepository {
     /// Look up a single report by its ID.
     ///
     /// Returns `Ok(None)` when no matching row exists.
-    async fn find_report_by_id(
-        &self,
-        id: ReportId,
-    ) -> Result<Option<ContentReport>, DbError> {
-        let maybe_row = sqlx::query(
-            "SELECT * FROM moderation.content_reports WHERE id = $1",
-        )
-        .bind(id.0)
-        .fetch_optional(self.pool.inner())
-        .await?;
+    async fn find_report_by_id(&self, id: ReportId) -> Result<Option<ContentReport>, DbError> {
+        let maybe_row = sqlx::query("SELECT * FROM moderation.content_reports WHERE id = $1")
+            .bind(id.0)
+            .fetch_optional(self.pool.inner())
+            .await?;
 
         match maybe_row {
             Some(row) => Ok(Some(row_to_report(&row)?)),
@@ -132,13 +117,8 @@ impl ModerationRepository for PgModerationRepository {
     ///
     /// Builds a dynamic `WHERE` clause from the non-`None` filter fields and
     /// applies `LIMIT` / `OFFSET` for pagination.
-    async fn list_reports(
-        &self,
-        filter: &ReportFilter,
-    ) -> Result<Vec<ContentReport>, DbError> {
-        let mut sql = String::from(
-            "SELECT * FROM moderation.content_reports WHERE true",
-        );
+    async fn list_reports(&self, filter: &ReportFilter) -> Result<Vec<ContentReport>, DbError> {
+        let mut sql = String::from("SELECT * FROM moderation.content_reports WHERE true");
         let mut bind_idx: u32 = 0;
 
         let mut next_param = || {
@@ -184,11 +164,7 @@ impl ModerationRepository for PgModerationRepository {
     ///
     /// If the new status is `Resolved` or `Dismissed`, `resolved_at` is also
     /// set to the current timestamp.
-    async fn update_status(
-        &self,
-        id: ReportId,
-        status: ReportStatus,
-    ) -> Result<(), DbError> {
+    async fn update_status(&self, id: ReportId, status: ReportStatus) -> Result<(), DbError> {
         let result = sqlx::query(
             r#"
             UPDATE moderation.content_reports
@@ -206,9 +182,7 @@ impl ModerationRepository for PgModerationRepository {
         .await?;
 
         if result.rows_affected() == 0 {
-            return Err(DbError::NotFound(format!(
-                "content report {id} not found"
-            )));
+            return Err(DbError::NotFound(format!("content report {id} not found")));
         }
 
         Ok(())
@@ -218,10 +192,7 @@ impl ModerationRepository for PgModerationRepository {
     ///
     /// Inserts a row into `moderation.moderation_actions` with a new UUIDv7
     /// primary key.
-    async fn store_decision(
-        &self,
-        decision: &ModerationDecision,
-    ) -> Result<(), DbError> {
+    async fn store_decision(&self, decision: &ModerationDecision) -> Result<(), DbError> {
         let id = Uuid::now_v7();
 
         sqlx::query(

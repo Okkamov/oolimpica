@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
+use ool_auth::PgUserRepository;
 use ool_auth::jwt::JwtConfig;
 use ool_auth::service::AuthService;
-use ool_auth::PgUserRepository;
 
 use ool_activity::pg_repository::PgActivityRepository;
 use ool_activity::service::ActivityService;

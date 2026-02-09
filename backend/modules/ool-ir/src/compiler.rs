@@ -5,9 +5,7 @@
 use ool_domain::activity::{
     ActivityType, Locality, Openness, ScoringParameterType, TimeConstraint,
 };
-use ool_domain::ir::{
-    ActivityIR, IRStructure, Instruction, ScoringBytecode, IR_SCHEMA_VERSION,
-};
+use ool_domain::ir::{ActivityIR, IR_SCHEMA_VERSION, IRStructure, Instruction, ScoringBytecode};
 
 use crate::error::IrError;
 

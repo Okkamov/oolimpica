@@ -2,8 +2,8 @@
 //!
 //! Uses `sqlx` with manual row mapping against the `activity` schema.
 
-use ool_db::{ActivityFilter, ActivityRepository, DbError};
 use ool_db::pool::DbPool;
+use ool_db::{ActivityFilter, ActivityRepository, DbError};
 use ool_domain::activity::{
     ActivityDefinition, ActivityDefinitionState, ActivityId, ActivityInstance, ActivityInstanceId,
     ActivityState, NewActivityDefinition, SportId,
@@ -51,78 +51,44 @@ fn text_to_enum<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, DbError
 /// Map a [`sqlx::postgres::PgRow`] to an [`ActivityDefinition`].
 fn row_to_definition(row: &sqlx::postgres::PgRow) -> Result<ActivityDefinition, DbError> {
     Ok(ActivityDefinition {
-        id: ActivityId(row.try_get::<Uuid, _>("id").map_err(sqlx::Error::from)?),
-        version: row.try_get::<i32, _>("version").map_err(sqlx::Error::from)? as u32,
-        author_id: UserId(row.try_get::<Uuid, _>("author_id").map_err(sqlx::Error::from)?),
-        sport_id: SportId(row.try_get::<Uuid, _>("sport_id").map_err(sqlx::Error::from)?),
-        name: row.try_get("name").map_err(sqlx::Error::from)?,
-        description: row.try_get("description").map_err(sqlx::Error::from)?,
-        activity_type: text_to_enum(
-            row.try_get::<&str, _>("activity_type").map_err(sqlx::Error::from)?,
-        )?,
-        openness: text_to_enum(
-            row.try_get::<&str, _>("openness").map_err(sqlx::Error::from)?,
-        )?,
-        membership_rules: row
-            .try_get::<Option<serde_json::Value>, _>("membership_rules")
-            .map_err(sqlx::Error::from)?,
-        locality: text_to_enum(
-            row.try_get::<&str, _>("locality").map_err(sqlx::Error::from)?,
-        )?,
+        id: ActivityId(row.try_get::<Uuid, _>("id")?),
+        version: row.try_get::<i32, _>("version")? as u32,
+        author_id: UserId(row.try_get::<Uuid, _>("author_id")?),
+        sport_id: SportId(row.try_get::<Uuid, _>("sport_id")?),
+        name: row.try_get("name")?,
+        description: row.try_get("description")?,
+        activity_type: text_to_enum(row.try_get::<&str, _>("activity_type")?)?,
+        openness: text_to_enum(row.try_get::<&str, _>("openness")?)?,
+        membership_rules: row.try_get::<Option<serde_json::Value>, _>("membership_rules")?,
+        locality: text_to_enum(row.try_get::<&str, _>("locality")?)?,
         time_constraint: serde_json::from_value(
-            row.try_get::<serde_json::Value, _>("time_constraint")
-                .map_err(sqlx::Error::from)?,
+            row.try_get::<serde_json::Value, _>("time_constraint")?,
         )
         .map_err(|e| DbError::Query(format!("failed to deserialize time_constraint: {e}")))?,
-        roles: serde_json::from_value(
-            row.try_get::<serde_json::Value, _>("roles")
-                .map_err(sqlx::Error::from)?,
-        )
-        .map_err(|e| DbError::Query(format!("failed to deserialize roles: {e}")))?,
-        data_sources: serde_json::from_value(
-            row.try_get::<serde_json::Value, _>("data_sources")
-                .map_err(sqlx::Error::from)?,
-        )
-        .map_err(|e| DbError::Query(format!("failed to deserialize data_sources: {e}")))?,
-        scoring: serde_json::from_value(
-            row.try_get::<serde_json::Value, _>("scoring")
-                .map_err(sqlx::Error::from)?,
-        )
-        .map_err(|e| DbError::Query(format!("failed to deserialize scoring: {e}")))?,
-        additional_settings: row
-            .try_get::<serde_json::Value, _>("additional_settings")
-            .map_err(sqlx::Error::from)?,
-        state: text_to_enum(
-            row.try_get::<&str, _>("state").map_err(sqlx::Error::from)?,
-        )?,
-        parent_id: row
-            .try_get::<Option<Uuid>, _>("parent_id")
-            .map_err(sqlx::Error::from)?
-            .map(ActivityId),
-        created_at: row.try_get("created_at").map_err(sqlx::Error::from)?,
-        updated_at: row.try_get("updated_at").map_err(sqlx::Error::from)?,
+        roles: serde_json::from_value(row.try_get::<serde_json::Value, _>("roles")?)
+            .map_err(|e| DbError::Query(format!("failed to deserialize roles: {e}")))?,
+        data_sources: serde_json::from_value(row.try_get::<serde_json::Value, _>("data_sources")?)
+            .map_err(|e| DbError::Query(format!("failed to deserialize data_sources: {e}")))?,
+        scoring: serde_json::from_value(row.try_get::<serde_json::Value, _>("scoring")?)
+            .map_err(|e| DbError::Query(format!("failed to deserialize scoring: {e}")))?,
+        additional_settings: row.try_get::<serde_json::Value, _>("additional_settings")?,
+        state: text_to_enum(row.try_get::<&str, _>("state")?)?,
+        parent_id: row.try_get::<Option<Uuid>, _>("parent_id")?.map(ActivityId),
+        created_at: row.try_get("created_at")?,
+        updated_at: row.try_get("updated_at")?,
     })
 }
 
 /// Map a [`sqlx::postgres::PgRow`] to an [`ActivityInstance`].
 fn row_to_instance(row: &sqlx::postgres::PgRow) -> Result<ActivityInstance, DbError> {
     Ok(ActivityInstance {
-        id: ActivityInstanceId(row.try_get::<Uuid, _>("id").map_err(sqlx::Error::from)?),
-        definition_id: ActivityId(
-            row.try_get::<Uuid, _>("definition_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        state: text_to_enum(
-            row.try_get::<&str, _>("state").map_err(sqlx::Error::from)?,
-        )?,
-        started_at: row
-            .try_get("started_at")
-            .map_err(sqlx::Error::from)?,
-        completed_at: row
-            .try_get("completed_at")
-            .map_err(sqlx::Error::from)?,
-        created_at: row.try_get("created_at").map_err(sqlx::Error::from)?,
-        updated_at: row.try_get("updated_at").map_err(sqlx::Error::from)?,
+        id: ActivityInstanceId(row.try_get::<Uuid, _>("id")?),
+        definition_id: ActivityId(row.try_get::<Uuid, _>("definition_id")?),
+        state: text_to_enum(row.try_get::<&str, _>("state")?)?,
+        started_at: row.try_get("started_at")?,
+        completed_at: row.try_get("completed_at")?,
+        created_at: row.try_get("created_at")?,
+        updated_at: row.try_get("updated_at")?,
     })
 }
 
@@ -199,12 +165,10 @@ impl ActivityRepository for PgActivityRepository {
         &self,
         id: ActivityId,
     ) -> Result<Option<ActivityDefinition>, DbError> {
-        let maybe_row = sqlx::query(
-            "SELECT * FROM activity.activity_definitions WHERE id = $1",
-        )
-        .bind(id.0)
-        .fetch_optional(self.pool.inner())
-        .await?;
+        let maybe_row = sqlx::query("SELECT * FROM activity.activity_definitions WHERE id = $1")
+            .bind(id.0)
+            .fetch_optional(self.pool.inner())
+            .await?;
 
         match maybe_row {
             Some(row) => Ok(Some(row_to_definition(&row)?)),

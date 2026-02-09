@@ -1,6 +1,6 @@
 //! Tests for JWT token encoding and decoding.
 
-use ool_auth::jwt::{decode_token, encode_access_token, encode_refresh_token, JwtConfig};
+use ool_auth::jwt::{JwtConfig, decode_token, encode_access_token, encode_refresh_token};
 use ool_domain::user::{SystemRole, UserId};
 
 fn test_config() -> JwtConfig {

@@ -55,9 +55,13 @@ pub struct ScoringBytecode {
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum Instruction {
     /// Push a constant value onto the stack.
-    PushConst { value: f64 },
+    PushConst {
+        value: f64,
+    },
     /// Push a named variable's value onto the stack.
-    PushVar { name: String },
+    PushVar {
+        name: String,
+    },
     /// Arithmetic: pop two values, push result.
     Add,
     Sub,
@@ -68,7 +72,9 @@ pub enum Instruction {
     Lt,
     Eq,
     /// Filter events by a named condition.
-    FilterEvents { condition: String },
+    FilterEvents {
+        condition: String,
+    },
     /// Aggregate: sum all values on the stack segment.
     AggregateSum,
     /// Aggregate: average all values on the stack segment.

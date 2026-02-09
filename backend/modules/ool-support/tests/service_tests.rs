@@ -59,8 +59,8 @@ impl SupportRepository for MockRepo {
             let tickets = tickets.lock().unwrap();
             let result: Vec<_> = tickets
                 .iter()
-                .filter(|t| user_id.map_or(true, |uid| t.user_id == uid))
-                .filter(|t| status.map_or(true, |s| t.status == s))
+                .filter(|t| user_id.is_none_or(|uid| t.user_id == uid))
+                .filter(|t| status.is_none_or(|s| t.status == s))
                 .take(limit as usize)
                 .cloned()
                 .collect();
@@ -319,12 +319,15 @@ fn list_tickets_with_filter() {
             .await
             .unwrap();
         let _t2 = service
-            .create_ticket(user_a, NewTicket {
-                category: TicketCategory::Billing,
-                priority: TicketPriority::High,
-                subject: "Billing issue".into(),
-                body: "I was charged twice.".into(),
-            })
+            .create_ticket(
+                user_a,
+                NewTicket {
+                    category: TicketCategory::Billing,
+                    priority: TicketPriority::High,
+                    subject: "Billing issue".into(),
+                    body: "I was charged twice.".into(),
+                },
+            )
             .await
             .unwrap();
 
@@ -345,10 +348,7 @@ fn list_tickets_with_filter() {
         assert_eq!(open_tickets.len(), 2, "expected 2 open tickets");
 
         // List user A's tickets — should be 2 (one open, one closed).
-        let user_a_tickets = service
-            .list_tickets(Some(user_a), None, 50)
-            .await
-            .unwrap();
+        let user_a_tickets = service.list_tickets(Some(user_a), None, 50).await.unwrap();
         assert_eq!(user_a_tickets.len(), 2, "expected 2 tickets for user A");
 
         // List closed tickets — should be 1.

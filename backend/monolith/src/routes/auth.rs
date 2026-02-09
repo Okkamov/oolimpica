@@ -4,8 +4,8 @@
 //! They delegate to [`AuthService`] and map [`AuthError`] variants to appropriate
 //! HTTP status codes.
 
-use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
-use serde_json::{json, Value};
+use axum::{Json, Router, extract::State, http::StatusCode, routing::post};
+use serde_json::{Value, json};
 
 use ool_auth::error::AuthError;
 use ool_auth::handlers::{

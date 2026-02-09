@@ -3,8 +3,8 @@
 //! Uses `sqlx` with manual row mapping against the `messaging` schema.
 
 use chrono::{DateTime, Utc};
-use ool_db::pool::DbPool;
 use ool_db::DbError;
+use ool_db::pool::DbPool;
 use ool_domain::UserId;
 use sqlx::Row;
 use uuid::Uuid;
@@ -57,11 +57,11 @@ fn conversation_type_to_is_group(ct: &ConversationType) -> bool {
 /// Map a [`sqlx::postgres::PgRow`] from `messaging.conversations` into a
 /// [`Conversation`] **without** participants (those must be loaded separately).
 fn row_to_conversation(row: &sqlx::postgres::PgRow) -> Result<Conversation, DbError> {
-    let id: Uuid = row.try_get("id").map_err(sqlx::Error::from)?;
-    let is_group: bool = row.try_get("is_group").map_err(sqlx::Error::from)?;
-    let name: Option<String> = row.try_get("name").map_err(sqlx::Error::from)?;
-    let created_at: DateTime<Utc> = row.try_get("created_at").map_err(sqlx::Error::from)?;
-    let updated_at: DateTime<Utc> = row.try_get("updated_at").map_err(sqlx::Error::from)?;
+    let id: Uuid = row.try_get("id")?;
+    let is_group: bool = row.try_get("is_group")?;
+    let name: Option<String> = row.try_get("name")?;
+    let created_at: DateTime<Utc> = row.try_get("created_at")?;
+    let updated_at: DateTime<Utc> = row.try_get("updated_at")?;
 
     Ok(Conversation {
         id: ConversationId(id),
@@ -76,18 +76,12 @@ fn row_to_conversation(row: &sqlx::postgres::PgRow) -> Result<Conversation, DbEr
 /// Map a [`sqlx::postgres::PgRow`] from `messaging.messages` into a [`Message`].
 fn row_to_message(row: &sqlx::postgres::PgRow) -> Result<Message, DbError> {
     Ok(Message {
-        id: MessageId(row.try_get::<Uuid, _>("id").map_err(sqlx::Error::from)?),
-        conversation_id: ConversationId(
-            row.try_get::<Uuid, _>("conversation_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        sender_id: UserId(
-            row.try_get::<Uuid, _>("sender_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        body: row.try_get("content").map_err(sqlx::Error::from)?,
+        id: MessageId(row.try_get::<Uuid, _>("id")?),
+        conversation_id: ConversationId(row.try_get::<Uuid, _>("conversation_id")?),
+        sender_id: UserId(row.try_get::<Uuid, _>("sender_id")?),
+        body: row.try_get("content")?,
         is_edited: false, // not tracked in the DB schema yet
-        created_at: row.try_get("created_at").map_err(sqlx::Error::from)?,
+        created_at: row.try_get("created_at")?,
     })
 }
 
@@ -115,10 +109,7 @@ impl MessagingRepository for PgMessagingRepository {
     /// Inserts into `messaging.conversations`, then adds every participant to
     /// `messaging.conversation_members`. Returns the fully populated
     /// [`Conversation`] including its participant list.
-    async fn create_conversation(
-        &self,
-        conv: &Conversation,
-    ) -> Result<Conversation, DbError> {
+    async fn create_conversation(&self, conv: &Conversation) -> Result<Conversation, DbError> {
         let mut tx = self.pool.inner().begin().await?;
 
         let is_group = conversation_type_to_is_group(&conv.conversation_type);

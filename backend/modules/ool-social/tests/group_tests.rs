@@ -4,9 +4,9 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use ool_db::{DbError, GroupRepository};
-use ool_domain::{Group, GroupChildType, GroupId, NewGroup, UserId, GROUP_DEPTH_SOFT_CAP};
-use ool_social::error::SocialError;
+use ool_domain::{GROUP_DEPTH_SOFT_CAP, Group, GroupChildType, GroupId, NewGroup, UserId};
 use ool_social::GroupService;
+use ool_social::error::SocialError;
 
 use chrono::Utc;
 use uuid::Uuid;
@@ -38,11 +38,7 @@ impl MockGroupRepo {
 }
 
 impl GroupRepository for MockGroupRepo {
-    async fn create_group(
-        &self,
-        owner_id: UserId,
-        new: &NewGroup,
-    ) -> Result<Group, DbError> {
+    async fn create_group(&self, owner_id: UserId, new: &NewGroup) -> Result<Group, DbError> {
         let now = Utc::now();
         let group = Group {
             id: GroupId::new(),
@@ -53,10 +49,7 @@ impl GroupRepository for MockGroupRepo {
             created_at: now,
             updated_at: now,
         };
-        self.groups
-            .lock()
-            .unwrap()
-            .insert(group.id, group.clone());
+        self.groups.lock().unwrap().insert(group.id, group.clone());
         Ok(group)
     }
 
@@ -71,18 +64,14 @@ impl GroupRepository for MockGroupRepo {
         child_type: GroupChildType,
     ) -> Result<(), DbError> {
         let mut edges = self.edges.lock().unwrap();
-        edges
-            .entry(parent_id)
-            .or_default()
-            .push(MockEdge { child_id, child_type });
+        edges.entry(parent_id).or_default().push(MockEdge {
+            child_id,
+            child_type,
+        });
         Ok(())
     }
 
-    async fn remove_child(
-        &self,
-        parent_id: GroupId,
-        child_id: Uuid,
-    ) -> Result<(), DbError> {
+    async fn remove_child(&self, parent_id: GroupId, child_id: Uuid) -> Result<(), DbError> {
         let mut edges = self.edges.lock().unwrap();
         if let Some(children) = edges.get_mut(&parent_id) {
             children.retain(|e| e.child_id != child_id);
@@ -127,11 +116,7 @@ impl GroupRepository for MockGroupRepo {
         Ok(descendants)
     }
 
-    async fn check_cycle(
-        &self,
-        parent_id: GroupId,
-        child_id: Uuid,
-    ) -> Result<bool, DbError> {
+    async fn check_cycle(&self, parent_id: GroupId, child_id: Uuid) -> Result<bool, DbError> {
         // A cycle would form if child_id is an ancestor of parent_id,
         // or if child_id == parent_id.
         if child_id == parent_id.0 {
@@ -375,9 +360,7 @@ fn test_cycle_detection_indirect() {
             .unwrap();
 
         // C -> A would create a cycle.
-        let result = svc
-            .add_child(c.id, a.id.0, GroupChildType::Group)
-            .await;
+        let result = svc.add_child(c.id, a.id.0, GroupChildType::Group).await;
         assert!(
             matches!(result, Err(SocialError::CycleDetected)),
             "indirect cycle should be detected"

@@ -27,28 +27,28 @@ pub fn validate_point(point: &TrackingPoint) -> Result<(), TrackingError> {
         )));
     }
 
-    if let Some(speed) = point.speed {
-        if speed < 0.0 {
-            return Err(TrackingError::InvalidPoint(format!(
-                "speed {speed} must be non-negative"
-            )));
-        }
+    if let Some(speed) = point.speed
+        && speed < 0.0
+    {
+        return Err(TrackingError::InvalidPoint(format!(
+            "speed {speed} must be non-negative"
+        )));
     }
 
-    if let Some(accuracy) = point.accuracy {
-        if accuracy < 0.0 {
-            return Err(TrackingError::InvalidPoint(format!(
-                "accuracy {accuracy} must be non-negative"
-            )));
-        }
+    if let Some(accuracy) = point.accuracy
+        && accuracy < 0.0
+    {
+        return Err(TrackingError::InvalidPoint(format!(
+            "accuracy {accuracy} must be non-negative"
+        )));
     }
 
-    if let Some(heading) = point.heading {
-        if !(0.0..=360.0).contains(&heading) {
-            return Err(TrackingError::InvalidPoint(format!(
-                "heading {heading} out of range [0, 360]"
-            )));
-        }
+    if let Some(heading) = point.heading
+        && !(0.0..=360.0).contains(&heading)
+    {
+        return Err(TrackingError::InvalidPoint(format!(
+            "heading {heading} out of range [0, 360]"
+        )));
     }
 
     Ok(())

@@ -41,7 +41,7 @@ impl<R: ScoreRepository> ScoringService<R> {
         event: &ScoringEvent,
     ) -> Result<Score, ScoringError> {
         let engine = ScoringEngine::new(config.clone());
-        let value = engine.compute_score(&[event.clone()]);
+        let value = engine.compute_score(std::slice::from_ref(event));
 
         let score = Score {
             id: Uuid::now_v7(),

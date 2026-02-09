@@ -101,7 +101,10 @@ impl<R: NotificationRepository> NotificationService<R> {
     }
 
     /// Mark a single notification as read.
-    pub async fn mark_read(&self, notification_id: NotificationId) -> Result<(), NotificationError> {
+    pub async fn mark_read(
+        &self,
+        notification_id: NotificationId,
+    ) -> Result<(), NotificationError> {
         self.repo
             .mark_read(notification_id)
             .await

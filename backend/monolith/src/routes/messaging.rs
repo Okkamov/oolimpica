@@ -5,12 +5,12 @@
 //! to appropriate HTTP status codes.
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_domain::user::UserId;
@@ -52,10 +52,8 @@ pub fn router() -> Router<SharedState> {
 // ── Helpers ─────────────────────────────────────────────────────────────
 
 /// Convert a domain [`Conversation`] into its API response DTO.
-fn conversation_to_response(
-    conv: ool_messaging::types::Conversation,
-) -> ConversationResponse {
-    let conversation_type = serde_json::to_value(&conv.conversation_type)
+fn conversation_to_response(conv: ool_messaging::types::Conversation) -> ConversationResponse {
+    let conversation_type = serde_json::to_value(conv.conversation_type)
         .ok()
         .and_then(|v| v.as_str().map(String::from))
         .unwrap_or_default();

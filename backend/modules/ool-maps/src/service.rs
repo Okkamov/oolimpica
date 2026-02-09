@@ -11,9 +11,7 @@ use ool_domain::user::UserId;
 use crate::error::MapsError;
 use crate::geo;
 use crate::repository::MapsRepository;
-use crate::types::{
-    Geofence, GeoPoint, NewRoute, PoiId, PoiType, PointOfInterest, Route, RouteId,
-};
+use crate::types::{GeoPoint, Geofence, NewRoute, PoiId, PoiType, PointOfInterest, Route, RouteId};
 
 /// Service for managing routes, points of interest, and geofences.
 ///
@@ -56,9 +54,8 @@ impl<R: MapsRepository> MapsService<R> {
 
         // Validate coordinate ranges.
         for (i, wp) in new_route.waypoints.iter().enumerate() {
-            wp.validate().map_err(|msg| {
-                MapsError::InvalidGeometry(format!("waypoint {i}: {msg}"))
-            })?;
+            wp.validate()
+                .map_err(|msg| MapsError::InvalidGeometry(format!("waypoint {i}: {msg}")))?;
         }
 
         let total_distance_meters = geo::route_total_distance(&new_route.waypoints);
@@ -107,9 +104,9 @@ impl<R: MapsRepository> MapsService<R> {
         location: GeoPoint,
         poi_type: PoiType,
     ) -> Result<PointOfInterest, MapsError> {
-        location.validate().map_err(|msg| {
-            MapsError::InvalidGeometry(format!("POI location: {msg}"))
-        })?;
+        location
+            .validate()
+            .map_err(|msg| MapsError::InvalidGeometry(format!("POI location: {msg}")))?;
 
         let poi = PointOfInterest {
             id: PoiId::new(),
@@ -137,11 +134,14 @@ impl<R: MapsRepository> MapsService<R> {
         radius_meters: f64,
         limit: u32,
     ) -> Result<Vec<PointOfInterest>, MapsError> {
-        center.validate().map_err(|msg| {
-            MapsError::InvalidGeometry(format!("search center: {msg}"))
-        })?;
+        center
+            .validate()
+            .map_err(|msg| MapsError::InvalidGeometry(format!("search center: {msg}")))?;
 
-        let pois = self.repo.find_pois_near(&center, radius_meters, limit).await?;
+        let pois = self
+            .repo
+            .find_pois_near(&center, radius_meters, limit)
+            .await?;
         Ok(pois)
     }
 

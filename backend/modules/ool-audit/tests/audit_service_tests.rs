@@ -26,30 +26,30 @@ impl AuditRepository for MockAuditRepo {
         let result = entries
             .iter()
             .filter(|e| {
-                if let Some(ref actor) = filter.actor_id {
-                    if e.actor_id != *actor {
-                        return false;
-                    }
+                if let Some(ref actor) = filter.actor_id
+                    && e.actor_id != *actor
+                {
+                    return false;
                 }
-                if let Some(ref action) = filter.action {
-                    if e.action != *action {
-                        return false;
-                    }
+                if let Some(ref action) = filter.action
+                    && e.action != *action
+                {
+                    return false;
                 }
-                if let Some(ref rt) = filter.resource_type {
-                    if e.resource_type != *rt {
-                        return false;
-                    }
+                if let Some(ref rt) = filter.resource_type
+                    && e.resource_type != *rt
+                {
+                    return false;
                 }
-                if let Some(from) = filter.from {
-                    if e.created_at < from {
-                        return false;
-                    }
+                if let Some(from) = filter.from
+                    && e.created_at < from
+                {
+                    return false;
                 }
-                if let Some(to) = filter.to {
-                    if e.created_at > to {
-                        return false;
-                    }
+                if let Some(to) = filter.to
+                    && e.created_at > to
+                {
+                    return false;
                 }
                 true
             })

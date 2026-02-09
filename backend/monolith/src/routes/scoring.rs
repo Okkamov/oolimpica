@@ -4,13 +4,13 @@
 //! scoring (which requires a `ScoringConfig` from the activity definition).
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_domain::activity::ActivityInstanceId;

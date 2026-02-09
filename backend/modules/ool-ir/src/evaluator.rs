@@ -96,16 +96,17 @@ impl Evaluator {
                 Instruction::Eq => {
                     let b = self.pop()?;
                     let a = self.pop()?;
-                    self.stack.push(if (a - b).abs() < f64::EPSILON { 1.0 } else { 0.0 });
+                    self.stack.push(if (a - b).abs() < f64::EPSILON {
+                        1.0
+                    } else {
+                        0.0
+                    });
                 }
 
                 Instruction::FilterEvents { condition } => {
                     // Filter events by matching event_type to the condition string,
                     // then push the count of matching events onto the stack.
-                    let count = events
-                        .iter()
-                        .filter(|e| e.event_type == *condition)
-                        .count();
+                    let count = events.iter().filter(|e| e.event_type == *condition).count();
                     self.stack.push(count as f64);
                 }
 
