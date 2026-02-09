@@ -42,7 +42,10 @@ fn invalid_latitude_too_high() {
     let point = make_point(90.1, 0.0);
     let err = validate_point(&point).unwrap_err();
     let msg = err.to_string();
-    assert!(msg.contains("latitude"), "error should mention latitude: {msg}");
+    assert!(
+        msg.contains("latitude"),
+        "error should mention latitude: {msg}"
+    );
 }
 
 #[test]
@@ -50,7 +53,10 @@ fn invalid_latitude_too_low() {
     let point = make_point(-90.1, 0.0);
     let err = validate_point(&point).unwrap_err();
     let msg = err.to_string();
-    assert!(msg.contains("latitude"), "error should mention latitude: {msg}");
+    assert!(
+        msg.contains("latitude"),
+        "error should mention latitude: {msg}"
+    );
 }
 
 #[test]

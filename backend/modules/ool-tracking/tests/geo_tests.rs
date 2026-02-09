@@ -97,10 +97,7 @@ fn total_distance_single_point() {
 
 #[test]
 fn total_distance_two_points() {
-    let points = vec![
-        make_point_at(0.0, 0.0, 0),
-        make_point_at(0.0, 1.0, 60),
-    ];
+    let points = vec![make_point_at(0.0, 0.0, 0), make_point_at(0.0, 1.0, 60)];
     let d = total_distance(&points);
     let d_km = d / 1000.0;
     assert!(
@@ -141,10 +138,7 @@ fn total_duration_single_point() {
 
 #[test]
 fn total_duration_two_points() {
-    let points = vec![
-        make_point_at(0.0, 0.0, 0),
-        make_point_at(0.0, 1.0, 120),
-    ];
+    let points = vec![make_point_at(0.0, 0.0, 0), make_point_at(0.0, 1.0, 120)];
     let dur = total_duration(&points).unwrap();
     assert!(
         (dur - 120.0).abs() < 0.1,

@@ -64,12 +64,12 @@ impl ModerationRepository for MockRepo {
             let reports = reports.lock().unwrap();
             let result: Vec<_> = reports
                 .iter()
-                .filter(|r| filter_status.map_or(true, |s| r.status == s))
-                .filter(|r| filter_tier.map_or(true, |t| r.tier == t))
+                .filter(|r| filter_status.is_none_or(|s| r.status == s))
+                .filter(|r| filter_tier.is_none_or(|t| r.tier == t))
                 .filter(|r| {
                     filter_target_type
                         .as_ref()
-                        .map_or(true, |t| &r.target_type == t)
+                        .is_none_or(|t| &r.target_type == t)
                 })
                 .skip(offset as usize)
                 .take(limit as usize)
@@ -287,12 +287,7 @@ fn list_reports_with_filter() {
 
         // Resolve the first report.
         service
-            .take_action(
-                moderator,
-                r1.id,
-                ModerationAction::Warn,
-                "warned".into(),
-            )
+            .take_action(moderator, r1.id, ModerationAction::Warn, "warned".into())
             .await
             .unwrap();
 

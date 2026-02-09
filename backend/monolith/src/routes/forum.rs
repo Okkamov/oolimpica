@@ -5,13 +5,13 @@
 //! and maps [`ForumError`] variants to appropriate HTTP status codes.
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_forum::error::ForumError;

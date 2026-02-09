@@ -63,7 +63,10 @@ impl NotificationRepository for MockNotificationRepo {
     async fn mark_all_read(&self, user_id: UserId) -> Result<u64, DbError> {
         let mut store = self.notifications.lock().unwrap();
         let mut count: u64 = 0;
-        for n in store.iter_mut().filter(|n| n.user_id == user_id && !n.is_read) {
+        for n in store
+            .iter_mut()
+            .filter(|n| n.user_id == user_id && !n.is_read)
+        {
             n.is_read = true;
             count += 1;
         }
@@ -176,7 +179,10 @@ fn test_list_notifications_all_and_unread_only() {
         service.mark_read(first_id).await.unwrap();
 
         // List all → 3.
-        let all = service.get_notifications(user_id, false, 100).await.unwrap();
+        let all = service
+            .get_notifications(user_id, false, 100)
+            .await
+            .unwrap();
         assert_eq!(all.len(), 3);
 
         // List unread only → 2.

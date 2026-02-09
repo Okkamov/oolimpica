@@ -2,12 +2,12 @@
 //! and preference management.
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_domain::user::UserId;
@@ -115,8 +115,10 @@ async fn list_notifications(
         .await
         .map_err(notification_error)?;
 
-    let response: Vec<NotificationResponse> =
-        notifications.into_iter().map(to_notification_response).collect();
+    let response: Vec<NotificationResponse> = notifications
+        .into_iter()
+        .map(to_notification_response)
+        .collect();
 
     Ok(Json(response))
 }
@@ -130,15 +132,12 @@ async fn send_notification(
     State(state): State<SharedState>,
     Json(body): Json<SendNotificationRequest>,
 ) -> Result<(StatusCode, Json<Value>), ApiError> {
-    let user_id: Uuid = body
-        .user_id
-        .parse()
-        .map_err(|_| {
-            (
-                StatusCode::BAD_REQUEST,
-                Json(json!({"error": "invalid user_id"})),
-            )
-        })?;
+    let user_id: Uuid = body.user_id.parse().map_err(|_| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "invalid user_id"})),
+        )
+    })?;
 
     let channel = parse_channel(&body.channel)?;
     let priority = parse_priority(&body.priority)?;

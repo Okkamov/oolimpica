@@ -50,10 +50,7 @@ impl UserRepository for PgUserRepository {
     /// `auth.credentials`, then returns the created [`User`].
     async fn create_user(&self, new_user: &NewUser) -> Result<User, DbError> {
         let user_id = UserId::new();
-        let display_name = new_user
-            .display_name
-            .clone()
-            .unwrap_or_default();
+        let display_name = new_user.display_name.clone().unwrap_or_default();
 
         let mut tx = self.pool.begin().await?;
 

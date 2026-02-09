@@ -15,16 +15,14 @@
 //! | `NotificationPreferences.in_app_enabled`  | *not stored* — defaults to `true`     |
 //! | `NotificationPreferences.quiet_hours_*`   | *not stored* — defaults to `None`     |
 
-use ool_db::pool::DbPool;
 use ool_db::DbError;
+use ool_db::pool::DbPool;
 use ool_domain::user::UserId;
 use sqlx::Row;
 use uuid::Uuid;
 
 use crate::repository::NotificationRepository;
-use crate::types::{
-    Notification, NotificationId, NotificationPreferences, NotificationPriority,
-};
+use crate::types::{Notification, NotificationId, NotificationPreferences, NotificationPriority};
 
 /// PostgreSQL implementation of the [`NotificationRepository`] trait.
 ///
@@ -67,24 +65,16 @@ fn text_to_enum<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, DbError
 /// [`NotificationPriority::Normal`].
 fn row_to_notification(row: &sqlx::postgres::PgRow) -> Result<Notification, DbError> {
     Ok(Notification {
-        id: NotificationId(row.try_get::<Uuid, _>("id").map_err(sqlx::Error::from)?),
-        user_id: UserId(
-            row.try_get::<Uuid, _>("recipient_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        channel: text_to_enum(
-            row.try_get::<&str, _>("notification_type")
-                .map_err(sqlx::Error::from)?,
-        )?,
+        id: NotificationId(row.try_get::<Uuid, _>("id")?),
+        user_id: UserId(row.try_get::<Uuid, _>("recipient_id")?),
+        channel: text_to_enum(row.try_get::<&str, _>("notification_type")?)?,
         priority: NotificationPriority::Normal,
-        title: row.try_get("title").map_err(sqlx::Error::from)?,
-        body: row.try_get("body").map_err(sqlx::Error::from)?,
-        data: row
-            .try_get::<Option<serde_json::Value>, _>("data")
-            .map_err(sqlx::Error::from)?,
-        is_read: row.try_get("read").map_err(sqlx::Error::from)?,
-        sent_at: row.try_get("sent_at").map_err(sqlx::Error::from)?,
-        created_at: row.try_get("created_at").map_err(sqlx::Error::from)?,
+        title: row.try_get("title")?,
+        body: row.try_get("body")?,
+        data: row.try_get::<Option<serde_json::Value>, _>("data")?,
+        is_read: row.try_get("read")?,
+        sent_at: row.try_get("sent_at")?,
+        created_at: row.try_get("created_at")?,
     })
 }
 
@@ -92,16 +82,11 @@ fn row_to_notification(row: &sqlx::postgres::PgRow) -> Result<Notification, DbEr
 ///
 /// Fields not stored in the database (`in_app_enabled`, `quiet_hours_start`,
 /// `quiet_hours_end`) are filled with sensible defaults.
-fn row_to_preferences(
-    row: &sqlx::postgres::PgRow,
-) -> Result<NotificationPreferences, DbError> {
+fn row_to_preferences(row: &sqlx::postgres::PgRow) -> Result<NotificationPreferences, DbError> {
     Ok(NotificationPreferences {
-        user_id: UserId(
-            row.try_get::<Uuid, _>("user_id")
-                .map_err(sqlx::Error::from)?,
-        ),
-        push_enabled: row.try_get("push_enabled").map_err(sqlx::Error::from)?,
-        email_enabled: row.try_get("email_enabled").map_err(sqlx::Error::from)?,
+        user_id: UserId(row.try_get::<Uuid, _>("user_id")?),
+        push_enabled: row.try_get("push_enabled")?,
+        email_enabled: row.try_get("email_enabled")?,
         in_app_enabled: true,
         quiet_hours_start: None,
         quiet_hours_end: None,
@@ -149,16 +134,11 @@ impl NotificationRepository for PgNotificationRepository {
     /// Find a notification by its unique ID.
     ///
     /// Returns `Ok(None)` when no matching row exists.
-    async fn find_by_id(
-        &self,
-        id: NotificationId,
-    ) -> Result<Option<Notification>, DbError> {
-        let maybe_row = sqlx::query(
-            "SELECT * FROM notification.notification_queue WHERE id = $1",
-        )
-        .bind(id.0)
-        .fetch_optional(self.pool.inner())
-        .await?;
+    async fn find_by_id(&self, id: NotificationId) -> Result<Option<Notification>, DbError> {
+        let maybe_row = sqlx::query("SELECT * FROM notification.notification_queue WHERE id = $1")
+            .bind(id.0)
+            .fetch_optional(self.pool.inner())
+            .await?;
 
         match maybe_row {
             Some(row) => Ok(Some(row_to_notification(&row)?)),
@@ -198,17 +178,14 @@ impl NotificationRepository for PgNotificationRepository {
     ///
     /// Returns an error if the notification does not exist.
     async fn mark_read(&self, id: NotificationId) -> Result<(), DbError> {
-        let result = sqlx::query(
-            "UPDATE notification.notification_queue SET read = TRUE WHERE id = $1",
-        )
-        .bind(id.0)
-        .execute(self.pool.inner())
-        .await?;
+        let result =
+            sqlx::query("UPDATE notification.notification_queue SET read = TRUE WHERE id = $1")
+                .bind(id.0)
+                .execute(self.pool.inner())
+                .await?;
 
         if result.rows_affected() == 0 {
-            return Err(DbError::NotFound(format!(
-                "notification {id} not found"
-            )));
+            return Err(DbError::NotFound(format!("notification {id} not found")));
         }
 
         Ok(())
@@ -237,12 +214,11 @@ impl NotificationRepository for PgNotificationRepository {
         &self,
         user_id: UserId,
     ) -> Result<Option<NotificationPreferences>, DbError> {
-        let maybe_row = sqlx::query(
-            "SELECT * FROM notification.notification_preferences WHERE user_id = $1",
-        )
-        .bind(user_id.0)
-        .fetch_optional(self.pool.inner())
-        .await?;
+        let maybe_row =
+            sqlx::query("SELECT * FROM notification.notification_preferences WHERE user_id = $1")
+                .bind(user_id.0)
+                .fetch_optional(self.pool.inner())
+                .await?;
 
         match maybe_row {
             Some(row) => Ok(Some(row_to_preferences(&row)?)),
@@ -255,10 +231,7 @@ impl NotificationRepository for PgNotificationRepository {
     /// Uses `INSERT … ON CONFLICT (user_id) DO UPDATE` to upsert. Fields not
     /// stored in the database (`in_app_enabled`, `quiet_hours_*`) are silently
     /// ignored.
-    async fn upsert_preferences(
-        &self,
-        prefs: &NotificationPreferences,
-    ) -> Result<(), DbError> {
+    async fn upsert_preferences(&self, prefs: &NotificationPreferences) -> Result<(), DbError> {
         sqlx::query(
             r#"
             INSERT INTO notification.notification_preferences (

@@ -8,7 +8,7 @@ use ool_domain::UserId;
 use ool_messaging::repository::MessagingRepository;
 use ool_messaging::service::MessagingService;
 use ool_messaging::types::{
-    Conversation, ConversationId, ConversationType, Message, NewMessage, MAX_MESSAGE_LENGTH,
+    Conversation, ConversationId, ConversationType, MAX_MESSAGE_LENGTH, Message, NewMessage,
 };
 
 // ── Mock Repository ─────────────────────────────────────────────────────
@@ -21,10 +21,7 @@ struct MockMessagingRepo {
 }
 
 impl MessagingRepository for MockMessagingRepo {
-    async fn create_conversation(
-        &self,
-        conv: &Conversation,
-    ) -> Result<Conversation, DbError> {
+    async fn create_conversation(&self, conv: &Conversation) -> Result<Conversation, DbError> {
         let mut convs = self.conversations.lock().unwrap();
         convs.push(conv.clone());
         Ok(conv.clone())
@@ -119,11 +116,7 @@ fn test_create_group_chat() {
         let member_b = UserId::new();
 
         let conv = service
-            .create_group_chat(
-                creator,
-                vec![member_a, member_b],
-                "Test Group".to_string(),
-            )
+            .create_group_chat(creator, vec![member_a, member_b], "Test Group".to_string())
             .await
             .unwrap();
 
@@ -223,7 +216,10 @@ fn test_message_too_long_rejected() {
         assert!(result.is_err());
         let err = result.unwrap_err();
         assert!(
-            matches!(err, ool_messaging::error::MessagingError::MessageTooLong { .. }),
+            matches!(
+                err,
+                ool_messaging::error::MessagingError::MessageTooLong { .. }
+            ),
             "expected MessageTooLong, got: {err:?}"
         );
 

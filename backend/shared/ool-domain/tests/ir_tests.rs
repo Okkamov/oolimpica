@@ -1,7 +1,7 @@
 //! Tests for Activity IR serialization and basic structure.
 
-use ool_domain::ir::*;
 use ool_domain::activity::*;
+use ool_domain::ir::*;
 
 fn sample_ir() -> ActivityIR {
     ActivityIR {
@@ -15,10 +15,7 @@ fn sample_ir() -> ActivityIR {
             data_sources: vec![],
         },
         scoring_bytecode: ScoringBytecode {
-            instructions: vec![
-                Instruction::PushConst { value: 42.0 },
-                Instruction::Return,
-            ],
+            instructions: vec![Instruction::PushConst { value: 42.0 }, Instruction::Return],
         },
         state_rules: vec![],
         validation_rules: vec![],
@@ -69,7 +66,9 @@ fn test_ir_with_all_instruction_types_serializes() {
         scoring_bytecode: ScoringBytecode {
             instructions: vec![
                 Instruction::PushConst { value: 10.0 },
-                Instruction::PushVar { name: "distance".into() },
+                Instruction::PushVar {
+                    name: "distance".into(),
+                },
                 Instruction::Add,
                 Instruction::PushConst { value: 2.0 },
                 Instruction::Div,

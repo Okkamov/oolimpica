@@ -6,7 +6,9 @@
 
 use chrono::{DateTime, Utc};
 use ool_db::{CommunityRepository, DbError, GroupRepository};
-use ool_domain::{Community, CommunityId, Group, GroupChildType, GroupId, NewCommunity, NewGroup, UserId};
+use ool_domain::{
+    Community, CommunityId, Group, GroupChildType, GroupId, NewCommunity, NewGroup, UserId,
+};
 use sqlx::{PgPool, Row};
 use uuid::Uuid;
 
@@ -100,11 +102,7 @@ impl CommunityRepository for PgCommunityRepository {
     ///
     /// Inserts into `social.community_members` and increments
     /// `social.communities.member_count` atomically inside a transaction.
-    async fn add_member(
-        &self,
-        community_id: CommunityId,
-        user_id: UserId,
-    ) -> Result<(), DbError> {
+    async fn add_member(&self, community_id: CommunityId, user_id: UserId) -> Result<(), DbError> {
         let mut tx = self.pool.begin().await?;
 
         sqlx::query(
@@ -197,11 +195,7 @@ fn map_group_row(row: sqlx::postgres::PgRow) -> Group {
 impl GroupRepository for PgGroupRepository {
     /// Insert a new group into `social.groups` and add a self-referencing
     /// row in `social.group_closure` (depth 0).
-    async fn create_group(
-        &self,
-        owner_id: UserId,
-        new: &NewGroup,
-    ) -> Result<Group, DbError> {
+    async fn create_group(&self, owner_id: UserId, new: &NewGroup) -> Result<Group, DbError> {
         let id = GroupId::new();
 
         let mut tx = self.pool.begin().await?;
@@ -313,11 +307,7 @@ impl GroupRepository for PgGroupRepository {
     ///    `(ancestor, descendant)` pair where the ancestor is an ancestor of
     ///    the parent (or the parent itself) and the descendant is a descendant
     ///    of the child (or the child itself).
-    async fn remove_child(
-        &self,
-        parent_id: GroupId,
-        child_id: Uuid,
-    ) -> Result<(), DbError> {
+    async fn remove_child(&self, parent_id: GroupId, child_id: Uuid) -> Result<(), DbError> {
         let mut tx = self.pool.begin().await?;
 
         // 1. Remove the direct edge.
@@ -393,11 +383,7 @@ impl GroupRepository for PgGroupRepository {
     ///
     /// A cycle exists if `child_id` is already an ancestor of `parent_id`
     /// in the closure table.
-    async fn check_cycle(
-        &self,
-        parent_id: GroupId,
-        child_id: Uuid,
-    ) -> Result<bool, DbError> {
+    async fn check_cycle(&self, parent_id: GroupId, child_id: Uuid) -> Result<bool, DbError> {
         let row = sqlx::query(
             "SELECT EXISTS( \
                  SELECT 1 FROM social.group_closure \

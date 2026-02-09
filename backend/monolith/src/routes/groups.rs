@@ -5,12 +5,12 @@
 //! mutating endpoints require authentication via [`AuthUser`].
 
 use axum::{
+    Json, Router,
     extract::{Path, State},
     http::StatusCode,
     routing::{delete, get, post},
-    Json, Router,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_domain::group::{GroupChildType, GroupId, NewGroup};
@@ -61,7 +61,9 @@ fn parse_child_type(s: &str) -> Result<GroupChildType, ApiError> {
         "group" => Ok(GroupChildType::Group),
         _ => Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"error": format!("invalid child_type: '{s}', expected 'individual', 'community', or 'group'")})),
+            Json(
+                json!({"error": format!("invalid child_type: '{s}', expected 'individual', 'community', or 'group'")}),
+            ),
         )),
     }
 }

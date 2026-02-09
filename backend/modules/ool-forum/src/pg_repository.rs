@@ -44,9 +44,7 @@ fn map_post_row(row: &sqlx::postgres::PgRow) -> Post {
         thread_id: ThreadId(row.get::<Uuid, _>("thread_id")),
         author_id: UserId(row.get::<Uuid, _>("author_id")),
         body: row.get("content"),
-        parent_post_id: row
-            .get::<Option<Uuid>, _>("parent_id")
-            .map(PostId),
+        parent_post_id: row.get::<Option<Uuid>, _>("parent_id").map(PostId),
         is_edited: false,
         created_at: row.get::<DateTime<Utc>, _>("created_at"),
         updated_at: row.get::<DateTime<Utc>, _>("updated_at"),
@@ -104,12 +102,11 @@ impl ForumRepository for PgForumRepository {
         .await?;
 
         // 2. Retrieve the forum_config_id.
-        let config_row = sqlx::query(
-            "SELECT id FROM forum.forum_configs WHERE entity_id = $1 LIMIT 1",
-        )
-        .bind(new.forum_entity_id)
-        .fetch_one(&mut *tx)
-        .await?;
+        let config_row =
+            sqlx::query("SELECT id FROM forum.forum_configs WHERE entity_id = $1 LIMIT 1")
+                .bind(new.forum_entity_id)
+                .fetch_one(&mut *tx)
+                .await?;
 
         let forum_config_id: Uuid = config_row.get("id");
 
@@ -159,10 +156,7 @@ impl ForumRepository for PgForumRepository {
     ///
     /// Joins `forum.threads` with `forum.forum_configs` to resolve the
     /// `forum_entity_id`. Returns `Ok(None)` when no matching row exists.
-    async fn find_thread_by_id(
-        &self,
-        id: ThreadId,
-    ) -> Result<Option<ForumThread>, DbError> {
+    async fn find_thread_by_id(&self, id: ThreadId) -> Result<Option<ForumThread>, DbError> {
         let maybe_row = sqlx::query(
             "SELECT t.id, fc.entity_id, t.author_id, t.title, \
                     t.pinned, t.locked, t.post_count, t.created_at, t.updated_at \
@@ -284,12 +278,11 @@ impl ForumRepository for PgForumRepository {
     ///
     /// Sets `locked = TRUE` and bumps `updated_at`.
     async fn lock_thread(&self, id: ThreadId) -> Result<(), DbError> {
-        let result = sqlx::query(
-            "UPDATE forum.threads SET locked = TRUE, updated_at = NOW() WHERE id = $1",
-        )
-        .bind(id.0)
-        .execute(&self.pool)
-        .await?;
+        let result =
+            sqlx::query("UPDATE forum.threads SET locked = TRUE, updated_at = NOW() WHERE id = $1")
+                .bind(id.0)
+                .execute(&self.pool)
+                .await?;
 
         if result.rows_affected() == 0 {
             return Err(DbError::NotFound(format!("thread {id} not found")));
@@ -302,12 +295,11 @@ impl ForumRepository for PgForumRepository {
     ///
     /// Sets `pinned = TRUE` and bumps `updated_at`.
     async fn pin_thread(&self, id: ThreadId) -> Result<(), DbError> {
-        let result = sqlx::query(
-            "UPDATE forum.threads SET pinned = TRUE, updated_at = NOW() WHERE id = $1",
-        )
-        .bind(id.0)
-        .execute(&self.pool)
-        .await?;
+        let result =
+            sqlx::query("UPDATE forum.threads SET pinned = TRUE, updated_at = NOW() WHERE id = $1")
+                .bind(id.0)
+                .execute(&self.pool)
+                .await?;
 
         if result.rows_affected() == 0 {
             return Err(DbError::NotFound(format!("thread {id} not found")));

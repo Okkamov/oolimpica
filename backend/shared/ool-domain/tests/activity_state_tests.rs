@@ -5,7 +5,11 @@ use ool_domain::activity::ActivityState;
 #[test]
 fn test_activity_state_draft_can_transition_to_published() {
     assert!(ActivityState::Draft.can_transition_to(ActivityState::Published));
-    assert!(ActivityState::Draft.transition(ActivityState::Published).is_ok());
+    assert!(
+        ActivityState::Draft
+            .transition(ActivityState::Published)
+            .is_ok()
+    );
 }
 
 #[test]
@@ -36,7 +40,11 @@ fn test_activity_state_completed_can_transition_to_archived() {
 #[test]
 fn test_activity_state_draft_cannot_transition_to_active_directly() {
     assert!(!ActivityState::Draft.can_transition_to(ActivityState::Active));
-    assert!(ActivityState::Draft.transition(ActivityState::Active).is_err());
+    assert!(
+        ActivityState::Draft
+            .transition(ActivityState::Active)
+            .is_err()
+    );
 }
 
 #[test]

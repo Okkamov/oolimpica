@@ -4,8 +4,8 @@
 //! and provides convenience helpers for constructing bytecode programs.
 
 pub use ool_domain::ir::{
-    ActivityIR, IRStructure, Instruction, ScoringBytecode, StateRule, ValidationRule,
-    ValidationType, IR_MAX_INSTRUCTIONS, IR_SCHEMA_VERSION,
+    ActivityIR, IR_MAX_INSTRUCTIONS, IR_SCHEMA_VERSION, IRStructure, Instruction, ScoringBytecode,
+    StateRule, ValidationRule, ValidationType,
 };
 
 /// Helper to create a simple bytecode program that returns a constant value.

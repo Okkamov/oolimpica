@@ -10,8 +10,8 @@ use ool_domain::UserId;
 use crate::error::MessagingError;
 use crate::repository::MessagingRepository;
 use crate::types::{
-    Conversation, ConversationId, ConversationType, Message, MessageId, NewMessage,
-    MAX_MESSAGE_LENGTH,
+    Conversation, ConversationId, ConversationType, MAX_MESSAGE_LENGTH, Message, MessageId,
+    NewMessage,
 };
 
 /// Service for managing conversations and messages.
@@ -112,14 +112,10 @@ impl<R: MessagingRepository> MessagingService<R> {
             .repo
             .find_conversation_by_id(conversation_id)
             .await?
-            .ok_or_else(|| {
-                MessagingError::ConversationNotFound(conversation_id.to_string())
-            })?;
+            .ok_or_else(|| MessagingError::ConversationNotFound(conversation_id.to_string()))?;
 
         if !conv.participants.contains(&sender_id) {
-            return Err(MessagingError::NotParticipant(
-                conversation_id.to_string(),
-            ));
+            return Err(MessagingError::NotParticipant(conversation_id.to_string()));
         }
 
         let now = Utc::now();
@@ -156,14 +152,10 @@ impl<R: MessagingRepository> MessagingService<R> {
             .repo
             .find_conversation_by_id(conversation_id)
             .await?
-            .ok_or_else(|| {
-                MessagingError::ConversationNotFound(conversation_id.to_string())
-            })?;
+            .ok_or_else(|| MessagingError::ConversationNotFound(conversation_id.to_string()))?;
 
         if !conv.participants.contains(&user_id) {
-            return Err(MessagingError::NotParticipant(
-                conversation_id.to_string(),
-            ));
+            return Err(MessagingError::NotParticipant(conversation_id.to_string()));
         }
 
         let messages = self

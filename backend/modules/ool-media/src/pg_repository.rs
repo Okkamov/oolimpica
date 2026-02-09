@@ -9,8 +9,8 @@
 //! evolves.
 
 use chrono::{DateTime, Utc};
-use ool_db::pool::DbPool;
 use ool_db::DbError;
+use ool_db::pool::DbPool;
 use ool_domain::user::UserId;
 use sqlx::Row;
 use uuid::Uuid;
@@ -45,22 +45,17 @@ impl PgMediaRepository {
 /// - `metadata` — empty JSON object (`{}`).
 /// - `updated_at` — set equal to `created_at`.
 fn row_to_media_asset(row: &sqlx::postgres::PgRow) -> Result<MediaAsset, DbError> {
-    let content_type: String = row.try_get("content_type").map_err(sqlx::Error::from)?;
-    let created_at: DateTime<Utc> = row.try_get("created_at").map_err(sqlx::Error::from)?;
+    let content_type: String = row.try_get("content_type")?;
+    let created_at: DateTime<Utc> = row.try_get("created_at")?;
 
     Ok(MediaAsset {
-        id: MediaId(row.try_get::<Uuid, _>("id").map_err(sqlx::Error::from)?),
-        owner_id: UserId(
-            row.try_get::<Uuid, _>("uploader_id")
-                .map_err(sqlx::Error::from)?,
-        ),
+        id: MediaId(row.try_get::<Uuid, _>("id")?),
+        owner_id: UserId(row.try_get::<Uuid, _>("uploader_id")?),
         media_type: MediaType::from_mime(&content_type),
-        original_filename: row.try_get("filename").map_err(sqlx::Error::from)?,
+        original_filename: row.try_get("filename")?,
         mime_type: content_type,
-        size_bytes: row
-            .try_get::<i64, _>("size_bytes")
-            .map_err(sqlx::Error::from)? as u64,
-        storage_key: row.try_get("storage_key").map_err(sqlx::Error::from)?,
+        size_bytes: row.try_get::<i64, _>("size_bytes")? as u64,
+        storage_key: row.try_get("storage_key")?,
         cdn_url: None,
         processing_status: ProcessingStatus::Pending,
         metadata: serde_json::Value::Object(serde_json::Map::new()),

@@ -4,10 +4,10 @@ use std::collections::HashMap;
 
 use ool_domain::activity::{ActivityType, Locality, Openness, ScoringParameterType};
 use ool_domain::ir::{
-    ActivityIR, IRStructure, Instruction, ScoringBytecode, IR_MAX_INSTRUCTIONS, IR_SCHEMA_VERSION,
+    ActivityIR, IR_MAX_INSTRUCTIONS, IR_SCHEMA_VERSION, IRStructure, Instruction, ScoringBytecode,
 };
 
-use ool_ir::compiler::{compile_from_wizard, ScoringParameterAnswer, WizardAnswers};
+use ool_ir::compiler::{ScoringParameterAnswer, WizardAnswers, compile_from_wizard};
 use ool_ir::error::IrError;
 use ool_ir::evaluator::Evaluator;
 use ool_ir::validation::validate_ir;
@@ -199,10 +199,7 @@ fn test_ir_validation_rejects_bad_schema_version() {
             data_sources: vec![],
         },
         scoring_bytecode: ScoringBytecode {
-            instructions: vec![
-                Instruction::PushConst { value: 1.0 },
-                Instruction::Return,
-            ],
+            instructions: vec![Instruction::PushConst { value: 1.0 }, Instruction::Return],
         },
         state_rules: vec![],
         validation_rules: vec![],
@@ -238,10 +235,7 @@ fn test_valid_ir_passes_validation() {
             data_sources: vec![],
         },
         scoring_bytecode: ScoringBytecode {
-            instructions: vec![
-                Instruction::PushConst { value: 42.0 },
-                Instruction::Return,
-            ],
+            instructions: vec![Instruction::PushConst { value: 42.0 }, Instruction::Return],
         },
         state_rules: vec![],
         validation_rules: vec![],

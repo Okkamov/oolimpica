@@ -5,12 +5,12 @@
 //! authentication via [`AuthUser`].
 
 use axum::{
+    Json, Router,
     extract::{Path, State},
     http::StatusCode,
     routing::{delete, get, post},
-    Json, Router,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_domain::community::{CommunityId, NewCommunity};
@@ -58,10 +58,7 @@ pub fn router() -> Router<SharedState> {
         .route("/", post(create_community))
         .route("/{community_id}", get(get_community))
         .route("/{community_id}/members", post(add_member))
-        .route(
-            "/{community_id}/members/{user_id}",
-            delete(remove_member),
-        )
+        .route("/{community_id}/members/{user_id}", delete(remove_member))
 }
 
 // ── Handlers ────────────────────────────────────────────────────────────

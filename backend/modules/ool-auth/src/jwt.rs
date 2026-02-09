@@ -1,7 +1,7 @@
 //! JWT token encoding and decoding.
 
 use chrono::{Duration, Utc};
-use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Header, Validation};
+use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use ool_domain::user::{SystemRole, UserId};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;

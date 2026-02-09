@@ -5,12 +5,12 @@
 //! endpoints require an authenticated user via [`AuthUser`].
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_activity::error::ActivityError;
@@ -34,17 +34,11 @@ fn internal_error(e: impl std::fmt::Display) -> ApiError {
 }
 
 fn not_found(msg: &str) -> ApiError {
-    (
-        StatusCode::NOT_FOUND,
-        Json(json!({"error": msg})),
-    )
+    (StatusCode::NOT_FOUND, Json(json!({"error": msg})))
 }
 
 fn bad_request(msg: &str) -> ApiError {
-    (
-        StatusCode::BAD_REQUEST,
-        Json(json!({"error": msg})),
-    )
+    (StatusCode::BAD_REQUEST, Json(json!({"error": msg})))
 }
 
 /// Map an [`ActivityError`] to the appropriate HTTP status code and JSON body.

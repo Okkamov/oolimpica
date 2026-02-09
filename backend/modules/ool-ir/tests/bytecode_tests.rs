@@ -196,10 +196,7 @@ fn test_aggregate_sum() {
 #[test]
 fn test_aggregate_avg_empty_returns_zero() {
     let mut eval = Evaluator::new(100);
-    let bc = program(vec![
-        Instruction::AggregateAvg,
-        Instruction::Return,
-    ]);
+    let bc = program(vec![Instruction::AggregateAvg, Instruction::Return]);
     let result = eval.evaluate(&bc, &no_vars(), &no_events()).unwrap();
     assert_eq!(result, 0.0);
 }
@@ -284,12 +281,7 @@ fn test_filter_events() {
         },
         Instruction::Return,
     ]);
-    let events = vec![
-        event("goal"),
-        event("foul"),
-        event("goal"),
-        event("assist"),
-    ];
+    let events = vec![event("goal"), event("foul"), event("goal"), event("assist")];
     let result = eval.evaluate(&bc, &no_vars(), &events).unwrap();
     assert_eq!(result, 2.0);
 }

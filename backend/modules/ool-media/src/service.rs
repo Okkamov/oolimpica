@@ -7,8 +7,8 @@ use tracing::info;
 use crate::error::MediaError;
 use crate::repository::MediaRepository;
 use crate::types::{
-    MediaAsset, MediaId, MediaType, ProcessingStatus, UploadRequest, ALLOWED_MIME_TYPES,
-    MAX_FILE_SIZE,
+    ALLOWED_MIME_TYPES, MAX_FILE_SIZE, MediaAsset, MediaId, MediaType, ProcessingStatus,
+    UploadRequest,
 };
 
 /// Service responsible for media upload metadata and processing pipeline tracking.

@@ -4,7 +4,7 @@
 //! Haversine distance, route distance aggregation, geofence checks,
 //! and closest-point-on-route projection.
 
-use crate::types::{Geofence, GeoPoint};
+use crate::types::{GeoPoint, Geofence};
 
 /// Mean Earth radius in meters (WGS 84 volumetric mean).
 const EARTH_RADIUS_METERS: f64 = 6_371_000.0;
@@ -33,8 +33,7 @@ pub fn haversine_distance(p1: &GeoPoint, p2: &GeoPoint) -> f64 {
     let dlat = (p2.lat - p1.lat).to_radians();
     let dlon = (p2.lon - p1.lon).to_radians();
 
-    let a = (dlat / 2.0).sin().powi(2)
-        + lat1.cos() * lat2.cos() * (dlon / 2.0).sin().powi(2);
+    let a = (dlat / 2.0).sin().powi(2) + lat1.cos() * lat2.cos() * (dlon / 2.0).sin().powi(2);
 
     let c = 2.0 * a.sqrt().asin();
 

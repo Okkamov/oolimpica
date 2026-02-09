@@ -44,11 +44,7 @@ impl EventEnvelope {
     }
 
     /// Create with causation and correlation context.
-    pub fn with_context(
-        event: DomainEvent,
-        causation_id: Uuid,
-        correlation_id: Uuid,
-    ) -> Self {
+    pub fn with_context(event: DomainEvent, causation_id: Uuid, correlation_id: Uuid) -> Self {
         Self {
             id: Uuid::now_v7(),
             timestamp: Utc::now(),
@@ -68,28 +64,15 @@ impl EventEnvelope {
 pub enum DomainEvent {
     // ── Auth events ──────────────────────────────────────────────
     /// A new user has registered.
-    UserRegistered {
-        user_id: UserId,
-        email: String,
-    },
+    UserRegistered { user_id: UserId, email: String },
     /// A user's email was verified.
-    EmailVerified {
-        user_id: UserId,
-    },
+    EmailVerified { user_id: UserId },
     /// A user logged in successfully.
-    UserLoggedIn {
-        user_id: UserId,
-        device_id: String,
-    },
+    UserLoggedIn { user_id: UserId, device_id: String },
     /// A login attempt failed.
-    LoginFailed {
-        email: String,
-        reason: String,
-    },
+    LoginFailed { email: String, reason: String },
     /// TOTP was enabled for a user.
-    TotpEnabled {
-        user_id: UserId,
-    },
+    TotpEnabled { user_id: UserId },
 
     // ── Activity events ──────────────────────────────────────────
     /// An activity definition was created.
@@ -99,9 +82,7 @@ pub enum DomainEvent {
         name: String,
     },
     /// An activity definition was published.
-    ActivityPublished {
-        activity_id: ActivityId,
-    },
+    ActivityPublished { activity_id: ActivityId },
     /// An activity instance state changed.
     ActivityStateChanged {
         instance_id: ActivityInstanceId,
@@ -133,9 +114,7 @@ pub enum DomainEvent {
         count: u64,
     },
     /// A tracking session was completed.
-    TrackingSessionCompleted {
-        session_id: TrackingSessionId,
-    },
+    TrackingSessionCompleted { session_id: TrackingSessionId },
 
     // ── Scoring events ───────────────────────────────────────────
     /// A score was updated for a participant.
@@ -167,15 +146,9 @@ pub enum DomainEvent {
         name: String,
     },
     /// A member was added to a community or group.
-    MemberAdded {
-        entity_id: Uuid,
-        user_id: UserId,
-    },
+    MemberAdded { entity_id: Uuid, user_id: UserId },
     /// A member was removed from a community or group.
-    MemberRemoved {
-        entity_id: Uuid,
-        user_id: UserId,
-    },
+    MemberRemoved { entity_id: Uuid, user_id: UserId },
 
     // ── Moderation events ────────────────────────────────────────
     /// Content was reported.

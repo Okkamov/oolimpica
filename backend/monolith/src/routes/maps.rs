@@ -1,21 +1,21 @@
 //! Route handlers for the maps module: routes, POIs, and geofence checks.
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_domain::activity::ActivityId;
 use ool_maps::error::MapsError;
 use ool_maps::geo::haversine_distance;
 use ool_maps::handlers::{
-    CreatePoiRequest, CreateRouteRequest, GeoPointDto, GeofenceCheckRequest,
-    GeofenceCheckResponse, PoiResponse, RouteResponse,
+    CreatePoiRequest, CreateRouteRequest, GeoPointDto, GeofenceCheckRequest, GeofenceCheckResponse,
+    PoiResponse, RouteResponse,
 };
 use ool_maps::types::{GeoPoint, NewRoute, RouteId};
 

@@ -2,9 +2,7 @@
 
 use chrono::Utc;
 use ool_db::TrackingRepository;
-use ool_domain::{
-    ActivityInstanceId, TrackingPoint, TrackingSession, TrackingSessionId, UserId,
-};
+use ool_domain::{ActivityInstanceId, TrackingPoint, TrackingSession, TrackingSessionId, UserId};
 
 use crate::error::TrackingError;
 use crate::geo;

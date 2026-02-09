@@ -6,9 +6,7 @@ use std::sync::{Arc, Mutex};
 use ool_db::DbError;
 use ool_db::OracleRepository;
 use ool_domain::activity::ActivityId;
-use ool_domain::oracle::{
-    NewOracleMessage, OracleId, OracleMessage, OracleRegistration,
-};
+use ool_domain::oracle::{NewOracleMessage, OracleId, OracleMessage, OracleRegistration};
 use ool_domain::user::UserId;
 use ool_oracle::error::OracleError;
 use ool_oracle::service::OracleService;
@@ -48,8 +46,7 @@ impl OracleRepository for MockOracleRepo {
     fn find_oracle_by_id(
         &self,
         id: OracleId,
-    ) -> impl std::future::Future<Output = Result<Option<OracleRegistration>, DbError>> + Send
-    {
+    ) -> impl std::future::Future<Output = Result<Option<OracleRegistration>, DbError>> + Send {
         let oracles = Arc::clone(&self.oracles);
         async move {
             let store = oracles.lock().unwrap();
@@ -61,8 +58,7 @@ impl OracleRepository for MockOracleRepo {
         &self,
         user_id: UserId,
         activity_id: ActivityId,
-    ) -> impl std::future::Future<Output = Result<Option<OracleRegistration>, DbError>> + Send
-    {
+    ) -> impl std::future::Future<Output = Result<Option<OracleRegistration>, DbError>> + Send {
         let oracles = Arc::clone(&self.oracles);
         async move {
             let store = oracles.lock().unwrap();
@@ -165,7 +161,12 @@ fn test_submit_message_to_active_oracle() {
         let activity_id = ActivityId::new();
 
         let oracle = svc
-            .register(user_id, activity_id, "Active Oracle".into(), sample_schema())
+            .register(
+                user_id,
+                activity_id,
+                "Active Oracle".into(),
+                sample_schema(),
+            )
             .await
             .unwrap();
 
@@ -176,7 +177,10 @@ fn test_submit_message_to_active_oracle() {
         };
 
         let result = svc.submit_message(oracle.id, new_msg).await;
-        assert!(result.is_ok(), "message submission should succeed: {result:?}");
+        assert!(
+            result.is_ok(),
+            "message submission should succeed: {result:?}"
+        );
 
         let msg = result.unwrap();
         assert_eq!(msg.oracle_id, oracle.id);

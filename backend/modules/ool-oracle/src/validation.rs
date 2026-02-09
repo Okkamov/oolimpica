@@ -65,10 +65,10 @@ pub fn validate_message_against_schema(
         })?;
 
         for (field_name, field_schema) in props {
-            if let Some(field_value) = data_obj.get(field_name) {
-                if let Some(expected_type) = field_schema.get("type").and_then(|t| t.as_str()) {
-                    validate_type(field_name, field_value, expected_type)?;
-                }
+            if let Some(field_value) = data_obj.get(field_name)
+                && let Some(expected_type) = field_schema.get("type").and_then(|t| t.as_str())
+            {
+                validate_type(field_name, field_value, expected_type)?;
             }
         }
     }

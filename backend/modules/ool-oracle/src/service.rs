@@ -2,8 +2,8 @@
 
 use chrono::Utc;
 use ool_db::OracleRepository;
-use ool_domain::oracle::{NewOracleMessage, OracleId, OracleMessage, OracleRegistration};
 use ool_domain::activity::ActivityId;
+use ool_domain::oracle::{NewOracleMessage, OracleId, OracleMessage, OracleRegistration};
 use ool_domain::user::UserId;
 use uuid::Uuid;
 
@@ -118,10 +118,7 @@ impl<R: OracleRepository> OracleService<R> {
     /// # Errors
     ///
     /// Returns [`OracleError::NotFound`] if no oracle with the given ID exists.
-    pub async fn deactivate(
-        &self,
-        oracle_id: OracleId,
-    ) -> Result<OracleRegistration, OracleError> {
+    pub async fn deactivate(&self, oracle_id: OracleId) -> Result<OracleRegistration, OracleError> {
         let mut oracle = self
             .repo
             .find_oracle_by_id(oracle_id)

@@ -1,10 +1,10 @@
 //! Custom axum extractors for authentication and common parameters.
 
-use axum::extract::FromRequestParts;
-use axum::http::request::Parts;
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
 use axum::Json;
+use axum::extract::FromRequestParts;
+use axum::http::StatusCode;
+use axum::http::request::Parts;
+use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
 use ool_auth::jwt::{Claims, decode_token};
@@ -69,7 +69,8 @@ impl FromRequestParts<SharedState> for AuthUser {
                 .strip_prefix("Bearer ")
                 .ok_or_else(|| AuthRejection {
                     status: StatusCode::UNAUTHORIZED,
-                    message: "Invalid Authorization header format, expected 'Bearer <token>'".into(),
+                    message: "Invalid Authorization header format, expected 'Bearer <token>'"
+                        .into(),
                 })?;
 
             let claims = decode_token(token, &state.jwt_config).map_err(|e| AuthRejection {

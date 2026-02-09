@@ -4,8 +4,13 @@
 //! Delegates to [`FeedService`] and maps [`FeedError`] variants to
 //! appropriate HTTP status codes.
 
-use axum::{extract::{Query, State}, http::StatusCode, routing::get, Json, Router};
-use serde_json::{json, Value};
+use axum::{
+    Json, Router,
+    extract::{Query, State},
+    http::StatusCode,
+    routing::get,
+};
+use serde_json::{Value, json};
 
 use ool_feed::error::FeedError;
 use ool_feed::handlers::{FeedItemResponse, FeedResponse, GetFeedRequest};

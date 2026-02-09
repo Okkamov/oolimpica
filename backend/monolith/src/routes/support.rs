@@ -2,12 +2,12 @@
 //! assignment, replies, and message history.
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_domain::user::UserId;
@@ -161,7 +161,10 @@ async fn reply(
         .await
         .map_err(support_error)?;
 
-    Ok((StatusCode::CREATED, Json(TicketMessageResponse::from(message))))
+    Ok((
+        StatusCode::CREATED,
+        Json(TicketMessageResponse::from(message)),
+    ))
 }
 
 /// `POST /support/tickets/{ticket_id}/resolve` — resolve a ticket.
@@ -231,6 +234,9 @@ async fn list_messages(
         .map_err(support_error)?;
 
     Ok(Json(ListMessagesResponse {
-        messages: messages.into_iter().map(TicketMessageResponse::from).collect(),
+        messages: messages
+            .into_iter()
+            .map(TicketMessageResponse::from)
+            .collect(),
     }))
 }

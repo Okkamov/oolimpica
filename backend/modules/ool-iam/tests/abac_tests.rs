@@ -1,7 +1,7 @@
 //! Integration tests for the ABAC policy engine.
 
 use ool_domain::user::{SystemRole, UserId};
-use ool_iam::policy::{can, Action, PolicyContext, Resource, ResourceType, Subject};
+use ool_iam::policy::{Action, PolicyContext, Resource, ResourceType, Subject, can};
 use ool_iam::service::IamService;
 use uuid::Uuid;
 
@@ -57,12 +57,7 @@ fn test_individual_cannot_delete_other_users_activity() {
 fn test_owner_can_manage_own_community() {
     let user_id = UserId::new();
     let community_id = Uuid::now_v7();
-    let subject = make_subject(
-        user_id,
-        vec![SystemRole::Owner],
-        vec![community_id],
-        vec![],
-    );
+    let subject = make_subject(user_id, vec![SystemRole::Owner], vec![community_id], vec![]);
     let resource = Resource {
         resource_type: ResourceType::Community,
         owner_id: Some(user_id),
@@ -128,22 +123,12 @@ fn test_moderator_cannot_exceed_scope() {
         community_id: Some(other_community),
         group_id: None,
     };
-    assert!(!can(
-        &subject,
-        Action::Moderate,
-        &resource,
-        &default_ctx()
-    ));
+    assert!(!can(&subject, Action::Moderate, &resource, &default_ctx()));
 }
 
 #[test]
 fn test_tech_support_can_access_any_resource() {
-    let subject = make_subject(
-        UserId::new(),
-        vec![SystemRole::TechSupport],
-        vec![],
-        vec![],
-    );
+    let subject = make_subject(UserId::new(), vec![SystemRole::TechSupport], vec![], vec![]);
 
     let resource_types = [
         ResourceType::Activity,
@@ -194,12 +179,7 @@ fn test_default_deny_for_unknown_scenarios() {
 
     assert!(!can(&subject, Action::Create, &resource, &default_ctx()));
     assert!(!can(&subject, Action::Manage, &resource, &default_ctx()));
-    assert!(!can(
-        &subject,
-        Action::Moderate,
-        &resource,
-        &default_ctx()
-    ));
+    assert!(!can(&subject, Action::Moderate, &resource, &default_ctx()));
     assert!(!can(&subject, Action::Delete, &resource, &default_ctx()));
 }
 

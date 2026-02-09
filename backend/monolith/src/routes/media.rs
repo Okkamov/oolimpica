@@ -4,13 +4,13 @@
 //! appropriate HTTP status codes.
 
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
-    Json, Router,
 };
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_media::error::MediaError;
@@ -32,12 +32,11 @@ fn internal_error(e: impl std::fmt::Display) -> ApiError {
 /// Map a [`MediaError`] to the appropriate HTTP status code and JSON body.
 fn media_error(e: MediaError) -> ApiError {
     match &e {
-        MediaError::NotFound(_) => {
-            (StatusCode::NOT_FOUND, Json(json!({"error": e.to_string()})))
-        }
-        MediaError::UnsupportedFormat(_) => {
-            (StatusCode::BAD_REQUEST, Json(json!({"error": e.to_string()})))
-        }
+        MediaError::NotFound(_) => (StatusCode::NOT_FOUND, Json(json!({"error": e.to_string()}))),
+        MediaError::UnsupportedFormat(_) => (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": e.to_string()})),
+        ),
         MediaError::FileTooLarge { .. } => (
             StatusCode::PAYLOAD_TOO_LARGE,
             Json(json!({"error": e.to_string()})),
@@ -51,7 +50,7 @@ fn asset_to_response(asset: ool_media::types::MediaAsset) -> MediaAssetResponse 
     MediaAssetResponse {
         id: asset.id.into_inner(),
         owner_id: asset.owner_id.into_inner(),
-        media_type: serde_json::to_value(&asset.media_type)
+        media_type: serde_json::to_value(asset.media_type)
             .ok()
             .and_then(|v| v.as_str().map(String::from))
             .unwrap_or_else(|| format!("{:?}", asset.media_type)),
@@ -60,7 +59,7 @@ fn asset_to_response(asset: ool_media::types::MediaAsset) -> MediaAssetResponse 
         size_bytes: asset.size_bytes,
         storage_key: asset.storage_key,
         cdn_url: asset.cdn_url,
-        processing_status: serde_json::to_value(&asset.processing_status)
+        processing_status: serde_json::to_value(asset.processing_status)
             .ok()
             .and_then(|v| v.as_str().map(String::from))
             .unwrap_or_else(|| format!("{:?}", asset.processing_status)),
