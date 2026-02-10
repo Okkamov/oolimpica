@@ -1,7 +1,9 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
+import vue from "@vitejs/plugin-vue";
 
 export default defineConfig({
+  plugins: [vue()],
   resolve: {
     alias: {
       "~": fileURLToPath(new URL(".", import.meta.url))
@@ -24,10 +26,10 @@ export default defineConfig({
         "middleware/auth.global.ts"
       ],
       thresholds: {
-        lines: 75,
-        statements: 75,
-        branches: 70,
-        functions: 75
+        lines: 80,
+        statements: 80,
+        branches: 75,
+        functions: 80
       }
     }
   }

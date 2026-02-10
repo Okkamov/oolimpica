@@ -35,7 +35,7 @@ mobile/flutter/build/
 *~
 
 # ─── Generated (npm setup) ───────────────────────────────────────
-package-lock.json
+# package-lock.json is now committed for deterministic Docker builds
 
 # ─── OS ───────────────────────────────────────────────────────────
 .DS_Store

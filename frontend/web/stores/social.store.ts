@@ -9,15 +9,37 @@ type SocialState = {
   currentThread: ForumThread | null;
 };
 
-const messageQueue = new SyncEngine<MessagePayload>();
-let messageCounter = 0;
-
 export const useSocialStore = defineStore("social", {
   state: (): SocialState => ({
     feed: [],
     currentThread: null
   }),
   actions: {
+    /**
+     * Lazily initialised per-store-instance message queue and counter.
+     * Avoids module-level singletons that leak across SSR requests.
+     */
+    /** Ensure per-instance internal state is initialised exactly once. */
+    _ensureInit() {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const self = this as any;
+      if (!self.__messageQueue) {
+        self.__messageQueue = new SyncEngine<MessagePayload>();
+        self.__messageCounter = 0;
+      }
+    },
+    _getMessageQueue(): SyncEngine<MessagePayload> {
+      this._ensureInit();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (this as any).__messageQueue as SyncEngine<MessagePayload>;
+    },
+    _nextMessageId(): string {
+      this._ensureInit();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const self = this as any;
+      self.__messageCounter += 1;
+      return `msg-${Date.now()}-${self.__messageCounter}`;
+    },
     async loadFeed(force = false) {
       if (this.feed.length > 0 && !force) {
         return;
@@ -32,9 +54,8 @@ export const useSocialStore = defineStore("social", {
       this.currentThread = await api.getThread(threadId);
     },
     queueMessage(threadId: string, text: string) {
-      messageCounter += 1;
-      const id = `msg-${Date.now()}-${messageCounter}`;
-      messageQueue.enqueue({
+      const id = this._nextMessageId();
+      this._getMessageQueue().enqueue({
         id,
         type: "message.send",
         payload: {
@@ -45,12 +66,12 @@ export const useSocialStore = defineStore("social", {
       });
     },
     queuedMessagesCount() {
-      return messageQueue.size();
+      return this._getMessageQueue().size();
     },
     async flushMessageQueue() {
       const authStore = useAuthStore();
       const api = createSocialApi(() => authStore.accessToken);
-      await messageQueue.replay(async (event: SyncEvent<MessagePayload>) =>
+      await this._getMessageQueue().replay(async (event: SyncEvent<MessagePayload>) =>
         api.sendMessage(event.payload)
       );
     }

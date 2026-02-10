@@ -1,12 +1,9 @@
 import { defineStore } from "pinia";
 import type { DesignerDraft } from "~/services/api/contracts";
-import { createActivitiesApi } from "~/services/api/factory";
-import { mockBackend } from "~/services/api/mock-backend";
+import { createActivitiesApi, createDesignerApi } from "~/services/api/factory";
 import { CacheRepo } from "~/services/storage/cache-repo";
 import { resolveDesignerConflict } from "~/services/sync/conflict-policy";
 import { useAuthStore } from "./auth.store";
-
-const draftRepo = new CacheRepo<DesignerDraft>("designer-draft");
 
 type DesignerState = {
   step: 1 | 2 | 3;
@@ -34,6 +31,15 @@ export const useDesignerStore = defineStore("designer", {
     }
   },
   actions: {
+    /** Lazy per-instance cache repo (avoids module-level singleton). */
+    _getDraftRepo(): CacheRepo<DesignerDraft> {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const self = this as any;
+      if (!self.__draftRepo) {
+        self.__draftRepo = new CacheRepo<DesignerDraft>("designer-draft");
+      }
+      return self.__draftRepo as CacheRepo<DesignerDraft>;
+    },
     setField<K extends keyof DesignerDraft>(key: K, value: DesignerDraft[K]) {
       this.draft[key] = value;
     },
@@ -51,18 +57,21 @@ export const useDesignerStore = defineStore("designer", {
       this.step = (this.step - 1) as 1 | 2 | 3;
     },
     persistDraft() {
-      draftRepo.save(this.draft);
+      this._getDraftRepo().save(this.draft);
     },
     restoreDraft() {
-      const cached = draftRepo.load();
+      const cached = this._getDraftRepo().load();
       if (cached) {
         this.draft = cached;
       }
     },
     async syncWithRemote() {
-      const remote = await mockBackend.loadDesignerDraft();
+      const authStore = useAuthStore();
+      const designerApi = createDesignerApi(() => authStore.accessToken);
+
+      const remote = await designerApi.loadDraft();
       if (!remote) {
-        await mockBackend.saveDesignerDraft(this.draft);
+        await designerApi.saveDraft(this.draft);
         return "saved";
       }
 
@@ -70,10 +79,10 @@ export const useDesignerStore = defineStore("designer", {
       if (decision === "use_remote") {
         this.draft = remote;
       } else if (decision === "use_local") {
-        await mockBackend.saveDesignerDraft(this.draft);
+        await designerApi.saveDraft(this.draft);
       } else {
         this.draft.name = `${this.draft.name} (Fork)`;
-        await mockBackend.saveDesignerDraft(this.draft);
+        await designerApi.saveDraft(this.draft);
       }
 
       return decision;
@@ -91,8 +100,10 @@ export const useDesignerStore = defineStore("designer", {
     },
     async publish() {
       const authStore = useAuthStore();
+      const designerApi = createDesignerApi(() => authStore.accessToken);
       const activitiesApi = createActivitiesApi(() => authStore.accessToken);
-      const created = await mockBackend.publishDesignerDraft(this.draft);
+
+      const created = await designerApi.publish(this.draft);
       const existing = await activitiesApi.list();
       return { created, existingCount: existing.length };
     }

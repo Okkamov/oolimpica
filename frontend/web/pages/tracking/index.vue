@@ -1,14 +1,16 @@
 <template>
   <main>
     <h1 data-testid="tracking-title">Tracking</h1>
-    <button data-testid="tracking-start" @click="start">Start</button>
-    <button data-testid="tracking-offline" @click="goOffline">Go offline</button>
-    <button data-testid="tracking-online" @click="goOnline">Reconnect</button>
-    <button data-testid="tracking-point" @click="addPoint">Add point</button>
-    <button data-testid="tracking-complete" @click="complete">Complete</button>
-    <p data-testid="tracking-session">{{ trackingStore.session?.id ?? "no-session" }}</p>
-    <p data-testid="tracking-queue">Queued: {{ trackingStore.queuedPointsCount() }}</p>
-    <p data-testid="tracking-markers">Markers: {{ trackingStore.markers.length }}</p>
+    <TrackingControls
+      :session-id="trackingStore.session?.id ?? 'no-session'"
+      :queued-count="trackingStore.queuedPointsCount()"
+      :markers-count="trackingStore.markers.length"
+      @start="start"
+      @go-offline="goOffline"
+      @go-online="goOnline"
+      @add-point="addPoint"
+      @complete="complete"
+    />
   </main>
 </template>
 

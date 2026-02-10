@@ -20,11 +20,26 @@ DEFAULT_HOST_PORT = 3000
 WAIT_TIMEOUT_SECONDS = 120
 
 
-def run_command(command: list[str], cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
+def run_command(
+    command: list[str],
+    cwd: Path | None = None,
+    check: bool = True,
+    capture: bool = False,
+) -> subprocess.CompletedProcess[str]:
+    """Run a shell command.
+
+    Args:
+        command: Command and arguments to execute.
+        cwd: Working directory for the command.
+        check: Raise on non-zero exit code.
+        capture: When True, capture stdout/stderr instead of streaming
+                 to the terminal.  Use for commands whose output is
+                 inspected programmatically (e.g. ``docker ps``).
+    """
     return subprocess.run(
         command,
         cwd=str(cwd) if cwd else None,
-        capture_output=True,
+        capture_output=capture,
         text=True,
         check=check,
     )
@@ -52,9 +67,10 @@ def ensure_clean_container(container_name: str) -> None:
             "{{.ID}}",
         ],
         check=True,
+        capture=True,
     )
     if result.stdout.strip():
-        run_command(["docker", "rm", "-f", container_name], check=True)
+        run_command(["docker", "rm", "-f", container_name], check=True, capture=True)
 
 
 def wait_for_http_ready(url: str, timeout_seconds: int) -> None:

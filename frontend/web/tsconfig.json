@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node", "vitest/globals"]
   },
-  "exclude": ["node_modules", ".output", "dist"]
+  "exclude": ["node_modules", ".output", "dist", "vitest.config.ts", "tests"]
 }

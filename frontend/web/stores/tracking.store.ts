@@ -13,12 +13,6 @@ type TrackingState = {
   queuedPoints: number;
 };
 
-const pointSync = new SyncEngine<{
-  sessionId: string;
-  point: TrackingPoint;
-}>();
-const wsClient = new WsClient();
-
 export const useTrackingStore = defineStore("tracking", {
   state: (): TrackingState => ({
     session: null,
@@ -28,19 +22,40 @@ export const useTrackingStore = defineStore("tracking", {
     queuedPoints: 0
   }),
   actions: {
+    /**
+     * Lazily initialised per-store-instance sync engine and WS client.
+     * Avoids module-level singletons that leak across SSR requests.
+     */
+    _getSyncEngine(): SyncEngine<{ sessionId: string; point: TrackingPoint }> {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const self = this as any;
+      if (!self.__pointSync) {
+        self.__pointSync = new SyncEngine<{ sessionId: string; point: TrackingPoint }>();
+      }
+      return self.__pointSync as SyncEngine<{ sessionId: string; point: TrackingPoint }>;
+    },
+    _getWsClient(): WsClient {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const self = this as any;
+      if (!self.__wsClient) {
+        self.__wsClient = new WsClient();
+      }
+      return self.__wsClient as WsClient;
+    },
     async start(activityId: string) {
       const authStore = useAuthStore();
       const api = createTrackingApi(() => authStore.accessToken);
       this.session = await api.startSession(activityId);
       this.queuedPoints = 0;
-      wsClient.connect();
+      this._getWsClient().connect();
     },
     setOffline(flag: boolean) {
       this.offline = flag;
+      const ws = this._getWsClient();
       if (flag) {
-        wsClient.disconnect();
+        ws.disconnect();
       } else {
-        this.reconnectCount = wsClient.reconnect();
+        this.reconnectCount = ws.reconnect();
       }
     },
     async appendPoint(point: TrackingPoint) {
@@ -50,12 +65,13 @@ export const useTrackingStore = defineStore("tracking", {
 
       this.markers.push(point);
       if (this.offline) {
-        pointSync.enqueue({
+        const sync = this._getSyncEngine();
+        sync.enqueue({
           id: `${this.session.id}-${point.ts}`,
           type: "tracking.point",
           payload: { sessionId: this.session.id, point }
         });
-        this.queuedPoints = pointSync.size();
+        this.queuedPoints = sync.size();
         return;
       }
 
@@ -66,10 +82,11 @@ export const useTrackingStore = defineStore("tracking", {
     async replayQueuedPoints() {
       const authStore = useAuthStore();
       const api = createTrackingApi(() => authStore.accessToken);
-      await pointSync.replay(async (event: SyncEvent<{ sessionId: string; point: TrackingPoint }>) => {
+      const sync = this._getSyncEngine();
+      await sync.replay(async (event: SyncEvent<{ sessionId: string; point: TrackingPoint }>) => {
         await api.ingestPoints(event.payload.sessionId, [event.payload.point]);
       });
-      this.queuedPoints = pointSync.size();
+      this.queuedPoints = sync.size();
     },
     queuedPointsCount() {
       return this.queuedPoints;

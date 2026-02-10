@@ -1,18 +1,15 @@
 <template>
   <main>
     <h1>Login</h1>
-    <form @submit.prevent="submit">
-      <label>
-        Email
-        <input v-model="email" data-testid="login-email" type="email" required />
-      </label>
-      <label>
-        Password
-        <input v-model="password" data-testid="login-password" type="password" required />
-      </label>
-      <button data-testid="login-submit" type="submit">Sign in</button>
-    </form>
-    <p v-if="errorMessage" data-testid="login-error">{{ errorMessage }}</p>
+    <AuthForm
+      v-model:email="email"
+      v-model:password="password"
+      :error-message="errorMessage"
+      test-id-prefix="login"
+      @submit="submit"
+    >
+      <template #submit-label>Sign in</template>
+    </AuthForm>
   </main>
 </template>
 

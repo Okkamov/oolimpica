@@ -6,13 +6,11 @@
       <input v-model="search" data-testid="activities-search" />
     </label>
     <button data-testid="activities-filter" @click="applyFilter">Apply</button>
-    <ul>
-      <li v-for="item in activityStore.items" :key="item.id" :data-testid="`activity-${item.id}`">
-        <strong>{{ item.title }}</strong> - {{ item.state }}
-        <button :data-testid="`publish-${item.id}`" @click="publish(item.id)">Publish</button>
-        <button :data-testid="`deprecate-${item.id}`" @click="deprecate(item.id)">Deprecate</button>
-      </li>
-    </ul>
+    <ActivityList
+      :items="activityStore.items"
+      @publish="publish"
+      @deprecate="deprecate"
+    />
   </main>
 </template>
 
