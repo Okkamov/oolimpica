@@ -24,6 +24,7 @@ def run_command(command: list[str], cwd: Path | None = None, check: bool = True)
     return subprocess.run(
         command,
         cwd=str(cwd) if cwd else None,
+        capture_output=True,
         text=True,
         check=check,
     )
