@@ -7,7 +7,7 @@
 
 This design targets the web frontend expected by the architecture:
 
-- Runtime: Nuxt 3 + Vue 3 + TypeScript (`docs/ARCHITECTURE.md`).
+- Runtime: Nuxt 4 + Vue 3 + TypeScript (`docs/ARCHITECTURE.md`).
 - Product-critical modes: Activity Designer and Live Tracking.
 - Hard constraints:
   - Offline-first for Designer and Tracking.
@@ -28,7 +28,7 @@ Planned repo path:
 
 `frontend/web/`
 
-Recommended structure:
+Current structure:
 
 ```text
 frontend/web/
@@ -91,6 +91,17 @@ frontend/web/
     contract/
     e2e/
 ```
+
+Validation baseline for this frontend:
+
+- `npm run lint`
+- `npm run check`
+- `npm run test:unit`
+- `npm run test:e2e`
+- `npm run build`
+
+Playwright smoke tests now wait for a small app hydration marker before
+interacting with auth forms so SSR-first pages are exercised reliably in CI.
 
 ## 3) Frontend Domain Boundaries
 

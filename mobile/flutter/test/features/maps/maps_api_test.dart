@@ -32,10 +32,10 @@ void main() {
             'id': 'r1',
             'name': 'Park Loop',
             'waypoints': [
-              [-74.0, 40.71],
-              [-74.01, 40.72],
+              {'lat': 40.71, 'lon': -74.0},
+              {'lat': 40.72, 'lon': -74.01},
             ],
-            'distance_meters': 1500.0,
+            'total_distance_meters': 1500.0,
             'created_at': '2026-02-07T10:00:00Z',
           },
           statusCode: 201,
@@ -68,9 +68,9 @@ void main() {
             'id': 'r1',
             'name': 'Trail',
             'waypoints': [
-              [-74.0, 40.71],
+              {'lat': 40.71, 'lon': -74.0},
             ],
-            'distance_meters': 500.0,
+            'total_distance_meters': 500.0,
           },
           statusCode: 200,
           requestOptions: RequestOptions(path: '/maps/routes/r1'),
@@ -84,30 +84,26 @@ void main() {
 
     test('nearbyPois returns list of PointOfInterest', () async {
       when(
-        () => mockDio.post<Map<String, dynamic>>(
+        () => mockDio.get<List<dynamic>>(
           '/maps/pois/nearby',
-          data: any(named: 'data'),
+          queryParameters: any(named: 'queryParameters'),
         ),
       ).thenAnswer(
         (_) async => Response(
-          data: {
-            'pois': [
-              {
-                'id': 'p1',
-                'name': 'Cafe',
-                'type': 'restaurant',
-                'latitude': 40.71,
-                'longitude': -74.0,
-              },
-              {
-                'id': 'p2',
-                'name': 'Park',
-                'type': 'park',
-                'latitude': 40.72,
-                'longitude': -74.01,
-              },
-            ],
-          },
+          data: [
+            {
+              'id': 'p1',
+              'name': 'Cafe',
+              'poi_type': {'type': 'custom', 'value': 'restaurant'},
+              'location': {'lat': 40.71, 'lon': -74.0},
+            },
+            {
+              'id': 'p2',
+              'name': 'Park',
+              'poi_type': {'type': 'checkpoint'},
+              'location': {'lat': 40.72, 'lon': -74.01},
+            },
+          ],
           statusCode: 200,
           requestOptions: RequestOptions(path: '/maps/pois/nearby'),
         ),
@@ -120,7 +116,8 @@ void main() {
       );
       expect(pois.length, 2);
       expect(pois.first.name, 'Cafe');
-      expect(pois.last.type, 'park');
+      expect(pois.first.type, 'restaurant');
+      expect(pois.last.type, 'checkpoint');
     });
 
     test('checkGeofence returns GeoFenceResult', () async {
@@ -133,7 +130,7 @@ void main() {
         (_) async => Response(
           data: {
             'inside': true,
-            'distance_to_edge': 25.0,
+            'distance_meters': 25.0,
           },
           statusCode: 200,
           requestOptions: RequestOptions(path: '/maps/geofence/check'),
@@ -143,6 +140,9 @@ void main() {
       final result = await api.checkGeofence(
         latitude: 40.71,
         longitude: -74.0,
+        centerLatitude: 40.72,
+        centerLongitude: -74.01,
+        radiusMeters: 100,
       );
       expect(result.inside, true);
       expect(result.distanceToEdge, 25.0);

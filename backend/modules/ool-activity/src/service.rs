@@ -47,7 +47,10 @@ impl<R: ActivityRepository> ActivityService<R> {
     ///
     /// Transitions `Draft -> Published`. Returns an error if the definition
     /// is not in `Draft` state.
-    pub async fn publish_definition(&self, activity_id: ActivityId) -> Result<(), ActivityError> {
+    pub async fn publish_definition(
+        &self,
+        activity_id: ActivityId,
+    ) -> Result<ActivityDefinition, ActivityError> {
         let definition = self
             .repo
             .find_definition_by_id(activity_id)
@@ -67,14 +70,17 @@ impl<R: ActivityRepository> ActivityService<R> {
 
         tracing::info!(activity_id = %activity_id, "activity definition published");
 
-        Ok(())
+        self.get_definition(activity_id).await
     }
 
     /// Deprecate a published definition, preventing new instance creation.
     ///
     /// Transitions `Published -> Deprecated`. Returns an error if the definition
     /// is not in `Published` state.
-    pub async fn deprecate_definition(&self, activity_id: ActivityId) -> Result<(), ActivityError> {
+    pub async fn deprecate_definition(
+        &self,
+        activity_id: ActivityId,
+    ) -> Result<ActivityDefinition, ActivityError> {
         let definition = self
             .repo
             .find_definition_by_id(activity_id)
@@ -94,7 +100,7 @@ impl<R: ActivityRepository> ActivityService<R> {
 
         tracing::info!(activity_id = %activity_id, "activity definition deprecated");
 
-        Ok(())
+        self.get_definition(activity_id).await
     }
 
     /// Retrieve a single activity definition by its ID.
@@ -108,6 +114,17 @@ impl<R: ActivityRepository> ActivityService<R> {
             .find_definition_by_id(activity_id)
             .await?
             .ok_or_else(|| ActivityError::DefinitionNotFound(activity_id.to_string()))
+    }
+
+    /// Retrieve a single activity instance by its ID.
+    pub async fn get_instance(
+        &self,
+        instance_id: ActivityInstanceId,
+    ) -> Result<ActivityInstance, ActivityError> {
+        self.repo
+            .find_instance_by_id(instance_id)
+            .await?
+            .ok_or_else(|| ActivityError::InstanceNotFound(instance_id.to_string()))
     }
 
     /// List activity definitions matching the given filter.
@@ -155,14 +172,31 @@ impl<R: ActivityRepository> ActivityService<R> {
     /// current state for optimistic concurrency validation.
     pub async fn transition_instance(
         &self,
+        activity_id: ActivityId,
         instance_id: ActivityInstanceId,
         current_state: ActivityState,
         target_state: ActivityState,
-    ) -> Result<ActivityState, ActivityError> {
-        // Validate the state machine transition.
-        let new_state = current_state.transition(target_state).map_err(|_| {
+    ) -> Result<ActivityInstance, ActivityError> {
+        let instance = self
+            .repo
+            .find_instance_by_id(instance_id)
+            .await?
+            .ok_or_else(|| ActivityError::InstanceNotFound(instance_id.to_string()))?;
+
+        if instance.definition_id != activity_id {
+            return Err(ActivityError::InstanceNotFound(instance_id.to_string()));
+        }
+
+        if instance.state != current_state {
+            return Err(ActivityError::InstanceStateMismatch {
+                expected: format!("{current_state:?}"),
+                actual: format!("{:?}", instance.state),
+            });
+        }
+
+        let new_state = instance.state.transition(target_state).map_err(|_| {
             ActivityError::InvalidStateTransition {
-                from: format!("{current_state:?}"),
+                from: format!("{:?}", instance.state),
                 to: format!("{target_state:?}"),
             }
         })?;
@@ -171,13 +205,20 @@ impl<R: ActivityRepository> ActivityService<R> {
             .update_instance_state(instance_id, new_state)
             .await?;
 
+        let updated = self
+            .repo
+            .find_instance_by_id(instance_id)
+            .await?
+            .ok_or_else(|| ActivityError::InstanceNotFound(instance_id.to_string()))?;
+
         tracing::info!(
+            activity_id = %activity_id,
             instance_id = %instance_id,
-            from = ?current_state,
+            from = ?instance.state,
             to = ?new_state,
             "activity instance state transitioned"
         );
 
-        Ok(new_state)
+        Ok(updated)
     }
 }

@@ -1,28 +1,35 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.round(Math.random() * 10000)}@example.com`;
 }
 
+async function waitForAppReady(page: Page) {
+  await expect(page.getByTestId("app-ready")).toHaveAttribute("data-hydrated", "true");
+}
+
+async function registerAndOpenDashboard(page: Page, prefix: string) {
+  await page.goto("/auth/register");
+  await waitForAppReady(page);
+  await page.getByTestId("register-email").fill(uniqueEmail(prefix));
+  await page.getByTestId("register-password").fill("pass-1234");
+  await page.getByTestId("register-submit").click();
+  await page.waitForURL("**/dashboard");
+  await expect(page.getByTestId("dashboard-title")).toHaveText("Dashboard");
+}
+
 test("home page shows production-ready title", async ({ page }) => {
   await page.goto("/");
+  await waitForAppReady(page);
   await expect(page.getByTestId("app-title")).toHaveText("Oolimpica");
 });
 
 test("register -> login -> dashboard", async ({ page }) => {
-  await page.goto("/auth/register");
-  await page.getByTestId("register-email").fill(uniqueEmail("e2e-user"));
-  await page.getByTestId("register-password").fill("pass-1234");
-  await page.getByTestId("register-submit").click();
-  await expect(page.getByTestId("dashboard-title")).toHaveText("Dashboard");
+  await registerAndOpenDashboard(page, "e2e-user");
 });
 
 test("create activity via designer and publish", async ({ page }) => {
-  await page.goto("/auth/register");
-  await page.getByTestId("register-email").fill(uniqueEmail("designer-user"));
-  await page.getByTestId("register-password").fill("pass-1234");
-  await page.getByTestId("register-submit").click();
-  await expect(page.getByTestId("dashboard-title")).toHaveText("Dashboard");
+  await registerAndOpenDashboard(page, "designer-user");
 
   await page.getByRole("link", { name: "Designer" }).click();
   await page.getByTestId("designer-name").fill("Night Run");
@@ -33,11 +40,7 @@ test("create activity via designer and publish", async ({ page }) => {
 });
 
 test("start tracking -> offline -> reconnect -> complete", async ({ page }) => {
-  await page.goto("/auth/register");
-  await page.getByTestId("register-email").fill(uniqueEmail("tracking-user"));
-  await page.getByTestId("register-password").fill("pass-1234");
-  await page.getByTestId("register-submit").click();
-  await expect(page.getByTestId("dashboard-title")).toHaveText("Dashboard");
+  await registerAndOpenDashboard(page, "tracking-user");
 
   await page.getByRole("link", { name: "Tracking" }).click();
   await page.getByTestId("tracking-start").click();
@@ -49,11 +52,7 @@ test("start tracking -> offline -> reconnect -> complete", async ({ page }) => {
 });
 
 test("view feed and open forum thread", async ({ page }) => {
-  await page.goto("/auth/register");
-  await page.getByTestId("register-email").fill(uniqueEmail("social-user"));
-  await page.getByTestId("register-password").fill("pass-1234");
-  await page.getByTestId("register-submit").click();
-  await expect(page.getByTestId("dashboard-title")).toHaveText("Dashboard");
+  await registerAndOpenDashboard(page, "social-user");
 
   await page.getByRole("link", { name: "Social" }).click();
   await page.getByTestId("social-load-feed").click();

@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use chrono::Utc;
 use ool_db::{DbError, TrackingRepository};
 use ool_domain::{ActivityInstanceId, TrackingPoint, TrackingSession, TrackingSessionId, UserId};
-use ool_tracking::service::TrackingService;
+use ool_tracking::service::{SectionBoundary, TrackingService, compute_section_elapsed};
 
 // ── Mock Repository ─────────────────────────────────────────────────────
 
@@ -61,6 +61,39 @@ impl TrackingRepository for MockTrackingRepository {
         async move {
             let map = sessions.lock().unwrap();
             Ok(map.get(&id).cloned())
+        }
+    }
+
+    fn find_points_by_session(
+        &self,
+        id: TrackingSessionId,
+    ) -> impl std::future::Future<Output = Result<Vec<TrackingPoint>, DbError>> + Send {
+        let points = self.points.clone();
+        async move {
+            let store = points.lock().unwrap();
+            Ok(store
+                .iter()
+                .filter(|point| point.session_id == id)
+                .cloned()
+                .collect())
+        }
+    }
+
+    fn find_completed_sessions_by_activity_instance(
+        &self,
+        activity_instance_id: ActivityInstanceId,
+    ) -> impl std::future::Future<Output = Result<Vec<TrackingSession>, DbError>> + Send {
+        let sessions = self.sessions.clone();
+        async move {
+            let map = sessions.lock().unwrap();
+            Ok(map
+                .values()
+                .filter(|session| {
+                    session.activity_instance_id == activity_instance_id
+                        && session.completed_at.is_some()
+                })
+                .cloned()
+                .collect())
         }
     }
 
@@ -367,4 +400,68 @@ fn full_session_lifecycle() {
                 .is_err()
         );
     });
+}
+
+#[test]
+fn compute_section_elapsed_between_checkpoint_hits() {
+    let session_id = TrackingSessionId::new();
+    let activity_id = ActivityInstanceId::new();
+    let user_id = UserId::new();
+    let base = Utc::now();
+    let points = vec![
+        TrackingPoint {
+            session_id,
+            activity_id,
+            user_id,
+            timestamp: base,
+            latitude: 40.0,
+            longitude: -74.0,
+            altitude: None,
+            speed: None,
+            heading: None,
+            accuracy: None,
+            heart_rate: None,
+            cadence: None,
+            power: None,
+            extra: None,
+        },
+        TrackingPoint {
+            session_id,
+            activity_id,
+            user_id,
+            timestamp: base + chrono::Duration::seconds(30),
+            latitude: 40.0005,
+            longitude: -74.0005,
+            altitude: None,
+            speed: None,
+            heading: None,
+            accuracy: None,
+            heart_rate: None,
+            cadence: None,
+            power: None,
+            extra: None,
+        },
+    ];
+
+    let start = SectionBoundary {
+        id: "start".into(),
+        name: "Start".into(),
+        latitude: 40.0,
+        longitude: -74.0,
+        radius_meters: 20.0,
+        waypoint_index: 0,
+        distance_meters: 0.0,
+    };
+    let end = SectionBoundary {
+        id: "end".into(),
+        name: "End".into(),
+        latitude: 40.0005,
+        longitude: -74.0005,
+        radius_meters: 20.0,
+        waypoint_index: 1,
+        distance_meters: 50.0,
+    };
+
+    let elapsed = compute_section_elapsed(&points, &start, &end);
+    assert_eq!(elapsed, Some(30.0));
 }

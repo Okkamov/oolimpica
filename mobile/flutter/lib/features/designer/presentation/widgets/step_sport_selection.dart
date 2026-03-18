@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oolimpica/features/activities/data/constants/activity_sports.dart';
 import 'package:oolimpica/features/designer/data/repositories/wizard_provider.dart';
 
 /// Step 0 – Sport Selection.
@@ -17,13 +18,37 @@ class _StepSportSelectionState extends ConsumerState<StepSportSelection> {
   final _searchController = TextEditingController();
   String _query = '';
 
-  static const _sports = <_Sport>[
-    _Sport(id: 'running', name: 'Running', icon: Icons.directions_run),
-    _Sport(id: 'cycling', name: 'Cycling', icon: Icons.pedal_bike),
-    _Sport(id: 'swimming', name: 'Swimming', icon: Icons.pool),
-    _Sport(id: 'walking', name: 'Walking', icon: Icons.directions_walk),
-    _Sport(id: 'hiking', name: 'Hiking', icon: Icons.hiking),
-    _Sport(id: 'custom', name: 'Custom', icon: Icons.sports),
+  static final _sports = <_Sport>[
+    _Sport(
+      id: activitySports[0].id,
+      name: activitySports[0].name,
+      icon: Icons.directions_run,
+    ),
+    _Sport(
+      id: activitySports[1].id,
+      name: activitySports[1].name,
+      icon: Icons.pedal_bike,
+    ),
+    _Sport(
+      id: activitySports[2].id,
+      name: activitySports[2].name,
+      icon: Icons.pool,
+    ),
+    _Sport(
+      id: activitySports[3].id,
+      name: activitySports[3].name,
+      icon: Icons.directions_walk,
+    ),
+    _Sport(
+      id: activitySports[4].id,
+      name: activitySports[4].name,
+      icon: Icons.hiking,
+    ),
+    _Sport(
+      id: activitySports[5].id,
+      name: activitySports[5].name,
+      icon: Icons.sports,
+    ),
   ];
 
   @override

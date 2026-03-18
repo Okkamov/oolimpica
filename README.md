@@ -38,7 +38,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete high-level arc
 |-------|-------------|
 | **Backend (Core)** | Rust (tokio, axum), PostgreSQL 16 + PostGIS + TimescaleDB, Redis 7, NATS |
 | **Backend (Services)** | Python (FastAPI), Starlark DSL, gRPC |
-| **Frontend (Web)** | Vue 3 + Nuxt 3 (PWA), MapLibre GL JS |
+| **Frontend (Web)** | Vue 3 + Nuxt 4 (PWA), MapLibre GL JS |
 | **Frontend (Mobile)** | Flutter, flutter_map |
 | **Infrastructure** | Docker, Kubernetes (k3s), Terraform |
 | **Search** | Meilisearch |
@@ -59,7 +59,7 @@ oolimpica/
 ├── services/          # Python services (analytics, DSL, moderation, coach)
 ├── proto/             # Protobuf/gRPC definitions
 ├── dsl/               # Starlark DSL stdlib, presets, examples
-├── frontend/          # Nuxt 3 web app + support dashboard
+├── frontend/          # Nuxt 4 web app + support dashboard
 ├── mobile/            # Flutter mobile app
 ├── infra/             # Docker, Kubernetes, Terraform
 └── tests/             # Integration, E2E, load tests
@@ -78,19 +78,25 @@ oolimpica/
 ### Local Development
 
 ```bash
-# Start infrastructure services
+# 1. Start local infrastructure (PostgreSQL, Redis, NATS, Meilisearch, MinIO)
 make infra-up
 
-# Run the Rust backend
+# 2. Install Python service dependencies (once)
+make services-install
+
+# 3. Run database migrations (Rust monolith schemas)
+make db-migrate
+
+# 4. Run the Rust backend (monolith API)
 make backend-run
 
-# Run Python services
+# 5. (Optional) Run Python sidecar services in another terminal
 make services-run
 
-# Run the web frontend
+# 6. Run the web frontend
 make frontend-dev
 
-# Run all checks
+# 7. Run all static checks (Rust + Python + web + mobile)
 make check
 ```
 
@@ -99,10 +105,36 @@ make check
 ```bash
 make test          # All tests
 make test-rust     # Rust unit + integration tests
+make frontend-test-unit  # Web unit + component tests
+make frontend-test-e2e   # Web Playwright smoke tests
+make mobile-test   # Flutter tests
 make test-python   # Python tests
 make test-e2e      # End-to-end tests
 make test-load     # Load tests (k6)
 ```
+
+### Current Validation Baseline
+
+The currently validated local and CI-friendly quality flow is:
+
+```bash
+# Web
+cd frontend/web
+npm ci
+npm run check
+npm run test:e2e
+npm run build
+
+# Mobile
+cd mobile/flutter
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze
+flutter test
+```
+
+The GitHub Actions pipeline mirrors those same web and mobile checks, including
+frontend Playwright smoke coverage and Flutter code generation verification.
 
 ## License
 

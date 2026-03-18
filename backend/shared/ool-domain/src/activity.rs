@@ -278,6 +278,7 @@ pub struct ActivityDefinition {
     pub version: u32,
     pub author_id: UserId,
     pub sport_id: SportId,
+    pub route_id: Option<Uuid>,
     pub name: String,
     pub description: String,
     pub activity_type: ActivityType,
@@ -299,6 +300,7 @@ pub struct ActivityDefinition {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NewActivityDefinition {
     pub sport_id: SportId,
+    pub route_id: Option<Uuid>,
     pub name: String,
     pub description: String,
     pub activity_type: ActivityType,

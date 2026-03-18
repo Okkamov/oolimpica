@@ -155,6 +155,50 @@ impl TrackingRepository for PgTrackingRepository {
         Ok(row.as_ref().map(map_session_row))
     }
 
+    /// Retrieve all points for a session ordered by timestamp.
+    async fn find_points_by_session(
+        &self,
+        id: TrackingSessionId,
+    ) -> Result<Vec<TrackingPoint>, DbError> {
+        let rows = sqlx::query(
+            r#"
+            SELECT session_id, activity_id, user_id, timestamp,
+                   ST_Y(location) AS latitude, ST_X(location) AS longitude, ST_Z(location) AS altitude,
+                   speed, heading, accuracy, heart_rate, cadence, power, extra
+            FROM tracking.tracking_points
+            WHERE session_id = $1
+            ORDER BY timestamp ASC
+            "#,
+        )
+        .bind(id.0)
+        .fetch_all(self.pool.inner())
+        .await?;
+
+        rows.iter().map(map_point_row).collect()
+    }
+
+    /// Retrieve completed sessions for an activity instance ordered by completion time.
+    async fn find_completed_sessions_by_activity_instance(
+        &self,
+        activity_instance_id: ActivityInstanceId,
+    ) -> Result<Vec<TrackingSession>, DbError> {
+        let rows = sqlx::query(
+            r#"
+            SELECT id, activity_instance_id, user_id, started_at, completed_at,
+                   point_count, total_distance_meters, total_duration_seconds
+            FROM tracking.tracking_sessions
+            WHERE activity_instance_id = $1
+              AND completed_at IS NOT NULL
+            ORDER BY completed_at ASC
+            "#,
+        )
+        .bind(activity_instance_id.0)
+        .fetch_all(self.pool.inner())
+        .await?;
+
+        Ok(rows.iter().map(map_session_row).collect())
+    }
+
     /// Mark a tracking session as completed by setting `completed_at = NOW()`.
     async fn complete_session(&self, id: TrackingSessionId) -> Result<(), DbError> {
         let result =
@@ -186,4 +230,26 @@ fn map_session_row(row: &sqlx::postgres::PgRow) -> TrackingSession {
         total_distance_meters: row.get("total_distance_meters"),
         total_duration_seconds: row.get("total_duration_seconds"),
     }
+}
+
+/// Map a `sqlx::PgRow` to a [`TrackingPoint`].
+fn map_point_row(row: &sqlx::postgres::PgRow) -> Result<TrackingPoint, DbError> {
+    Ok(TrackingPoint {
+        session_id: TrackingSessionId(row.try_get("session_id")?),
+        activity_id: ActivityInstanceId(row.try_get("activity_id")?),
+        user_id: UserId(row.try_get("user_id")?),
+        timestamp: row.try_get("timestamp")?,
+        latitude: row.try_get("latitude")?,
+        longitude: row.try_get("longitude")?,
+        altitude: row.try_get("altitude")?,
+        speed: row.try_get("speed")?,
+        heading: row.try_get("heading")?,
+        accuracy: row.try_get("accuracy")?,
+        heart_rate: row
+            .try_get::<Option<i16>, _>("heart_rate")?
+            .map(|v| v as u16),
+        cadence: row.try_get::<Option<i16>, _>("cadence")?.map(|v| v as u16),
+        power: row.try_get::<Option<i16>, _>("power")?.map(|v| v as u16),
+        extra: row.try_get("extra")?,
+    })
 }

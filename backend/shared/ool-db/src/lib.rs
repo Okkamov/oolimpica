@@ -33,6 +33,27 @@ pub trait UserRepository: Send + Sync {
         &self,
         email: &str,
     ) -> impl std::future::Future<Output = Result<Option<User>, DbError>> + Send;
+    fn get_password_hash_by_email(
+        &self,
+        email: &str,
+    ) -> impl std::future::Future<Output = Result<Option<String>, DbError>> + Send;
+    fn create_refresh_session(
+        &self,
+        session_id: uuid::Uuid,
+        user_id: UserId,
+        refresh_token_hash: &str,
+        expires_at: DateTime<Utc>,
+    ) -> impl std::future::Future<Output = Result<(), DbError>> + Send;
+    fn get_active_refresh_token_hash(
+        &self,
+        session_id: uuid::Uuid,
+        user_id: UserId,
+        now: DateTime<Utc>,
+    ) -> impl std::future::Future<Output = Result<Option<String>, DbError>> + Send;
+    fn revoke_refresh_session(
+        &self,
+        session_id: uuid::Uuid,
+    ) -> impl std::future::Future<Output = Result<(), DbError>> + Send;
     fn update_user(
         &self,
         user: &User,
@@ -72,6 +93,10 @@ pub trait ActivityRepository: Send + Sync {
         &self,
         definition_id: ActivityId,
     ) -> impl std::future::Future<Output = Result<ActivityInstance, DbError>> + Send;
+    fn find_instance_by_id(
+        &self,
+        id: ActivityInstanceId,
+    ) -> impl std::future::Future<Output = Result<Option<ActivityInstance>, DbError>> + Send;
     fn update_instance_state(
         &self,
         id: ActivityInstanceId,
@@ -104,6 +129,14 @@ pub trait TrackingRepository: Send + Sync {
         &self,
         id: TrackingSessionId,
     ) -> impl std::future::Future<Output = Result<Option<TrackingSession>, DbError>> + Send;
+    fn find_points_by_session(
+        &self,
+        id: TrackingSessionId,
+    ) -> impl std::future::Future<Output = Result<Vec<TrackingPoint>, DbError>> + Send;
+    fn find_completed_sessions_by_activity_instance(
+        &self,
+        activity_instance_id: ActivityInstanceId,
+    ) -> impl std::future::Future<Output = Result<Vec<TrackingSession>, DbError>> + Send;
     fn complete_session(
         &self,
         id: TrackingSessionId,
@@ -238,6 +271,7 @@ pub trait ScoreRepository: Send + Sync {
     fn get_leaderboard(
         &self,
         instance_id: ActivityInstanceId,
+        rank_order: activity::RankOrder,
         limit: u32,
     ) -> impl std::future::Future<Output = Result<Vec<LeaderboardEntry>, DbError>> + Send;
 }

@@ -4,7 +4,7 @@
 
 use ool_db::pool::DbPool;
 use ool_db::{DbError, ScoreRepository};
-use ool_domain::activity::ActivityInstanceId;
+use ool_domain::activity::{ActivityInstanceId, RankOrder};
 use ool_domain::scoring::{LeaderboardEntry, Score};
 use ool_domain::user::UserId;
 use sqlx::Row;
@@ -62,21 +62,34 @@ impl ScoreRepository for PgScoreRepository {
     async fn get_leaderboard(
         &self,
         instance_id: ActivityInstanceId,
+        rank_order: RankOrder,
         limit: u32,
     ) -> Result<Vec<LeaderboardEntry>, DbError> {
-        let rows = sqlx::query(
+        let order_sql = match rank_order {
+            RankOrder::Asc => "ASC",
+            RankOrder::Desc => "DESC",
+        };
+        let sql = format!(
             r#"
-            SELECT rank, user_id, display_name, score, updated_at
-            FROM scoring.leaderboards
-            WHERE activity_instance_id = $1
-            ORDER BY rank ASC
+            SELECT
+                ROW_NUMBER() OVER (ORDER BY s.value {order_sql}, s.computed_at ASC) AS rank,
+                s.user_id,
+                COALESCE(u.display_name, s.user_id::text) AS display_name,
+                s.value AS score,
+                s.computed_at AS updated_at
+            FROM scoring.scores s
+            LEFT JOIN auth.users u ON u.id = s.user_id
+            WHERE s.activity_instance_id = $1
+            ORDER BY s.value {order_sql}, s.computed_at ASC
             LIMIT $2
-            "#,
-        )
-        .bind(instance_id.0)
-        .bind(limit as i64)
-        .fetch_all(self.pool.inner())
-        .await?;
+            "#
+        );
+
+        let rows = sqlx::query(&sql)
+            .bind(instance_id.0)
+            .bind(limit as i64)
+            .fetch_all(self.pool.inner())
+            .await?;
 
         rows.iter()
             .map(|row| {

@@ -26,11 +26,13 @@ impl<R: UserRepository> AuthService<R> {
     ///
     /// Validates password strength, hashes with Argon2id, and creates the user.
     pub async fn register(&self, email: &str, password: &str) -> Result<User, AuthError> {
+        let email = normalize_email(email);
+
         // Check password strength.
         validate_password(password)?;
 
         // Check for existing email.
-        if self.repo.find_by_email(email).await?.is_some() {
+        if self.repo.find_by_email(&email).await?.is_some() {
             return Err(AuthError::EmailAlreadyExists);
         }
 
@@ -38,7 +40,7 @@ impl<R: UserRepository> AuthService<R> {
         let password_hash = hash_password(password)?;
 
         let new_user = NewUser {
-            email: email.to_string(),
+            email: email.clone(),
             password: password_hash,
             display_name: None,
         };
@@ -51,20 +53,39 @@ impl<R: UserRepository> AuthService<R> {
     }
 
     /// Authenticate a user with email and password, returning JWT tokens.
-    pub async fn login(&self, email: &str, _password: &str) -> Result<TokenPair, AuthError> {
+    pub async fn login(&self, email: &str, password: &str) -> Result<TokenPair, AuthError> {
+        let email = normalize_email(email);
         let user = self
             .repo
-            .find_by_email(email)
+            .find_by_email(&email)
+            .await?
+            .ok_or(AuthError::InvalidCredentials)?;
+        let password_hash = self
+            .repo
+            .get_password_hash_by_email(&email)
             .await?
             .ok_or(AuthError::InvalidCredentials)?;
 
-        // In a real implementation, the password_hash would be fetched from the credentials table.
-        // For now, we verify against the password field in NewUser (which contains the hash).
-        // This is a simplified flow.
+        if !verify_password(password, &password_hash)? {
+            return Err(AuthError::InvalidCredentials);
+        }
 
         let (access_token, access_exp) =
             jwt::encode_access_token(user.id, &user.system_roles, &self.jwt_config)?;
-        let (refresh_token, refresh_jti) = jwt::encode_refresh_token(user.id, &self.jwt_config)?;
+        let (refresh_token, refresh_jti, refresh_exp) =
+            jwt::encode_refresh_token(user.id, &self.jwt_config)?;
+        let refresh_token_hash = hash_password(&refresh_token)?;
+        let refresh_expires_at =
+            chrono::DateTime::from_timestamp(refresh_exp, 0).ok_or(AuthError::TokenInvalid)?;
+
+        self.repo
+            .create_refresh_session(
+                refresh_jti,
+                user.id,
+                &refresh_token_hash,
+                refresh_expires_at,
+            )
+            .await?;
 
         tracing::info!(user_id = %user.id, "user logged in");
 
@@ -89,6 +110,21 @@ impl<R: UserRepository> AuthService<R> {
             .parse::<uuid::Uuid>()
             .map_err(|_| AuthError::TokenInvalid)?
             .into();
+        let refresh_jti = claims
+            .jti
+            .parse::<uuid::Uuid>()
+            .map_err(|_| AuthError::TokenInvalid)?;
+        let stored_hash = self
+            .repo
+            .get_active_refresh_token_hash(refresh_jti, user_id, chrono::Utc::now())
+            .await?
+            .ok_or(AuthError::TokenInvalid)?;
+
+        if !verify_password(refresh_token, &stored_hash)? {
+            return Err(AuthError::TokenInvalid);
+        }
+
+        self.repo.revoke_refresh_session(refresh_jti).await?;
 
         let user = self
             .repo
@@ -98,14 +134,59 @@ impl<R: UserRepository> AuthService<R> {
 
         let (access_token, access_exp) =
             jwt::encode_access_token(user.id, &user.system_roles, &self.jwt_config)?;
-        let (new_refresh, refresh_jti) = jwt::encode_refresh_token(user.id, &self.jwt_config)?;
+        let (new_refresh, new_refresh_jti, new_refresh_exp) =
+            jwt::encode_refresh_token(user.id, &self.jwt_config)?;
+        let new_refresh_hash = hash_password(&new_refresh)?;
+        let new_refresh_expires_at =
+            chrono::DateTime::from_timestamp(new_refresh_exp, 0).ok_or(AuthError::TokenInvalid)?;
+
+        self.repo
+            .create_refresh_session(
+                new_refresh_jti,
+                user.id,
+                &new_refresh_hash,
+                new_refresh_expires_at,
+            )
+            .await?;
 
         Ok(TokenPair {
             access_token,
             refresh_token: new_refresh,
             access_expires_at: access_exp,
-            refresh_token_jti: refresh_jti,
+            refresh_token_jti: new_refresh_jti,
         })
+    }
+
+    /// Fetch a full user profile by ID.
+    pub async fn get_user(&self, user_id: UserId) -> Result<User, AuthError> {
+        self.repo
+            .find_by_id(user_id)
+            .await?
+            .ok_or(AuthError::UserNotFound)
+    }
+
+    /// Update mutable profile fields for an existing user.
+    pub async fn update_user_profile(
+        &self,
+        user_id: UserId,
+        display_name: Option<String>,
+        bio: Option<String>,
+        avatar_url: Option<String>,
+    ) -> Result<User, AuthError> {
+        let mut user = self.get_user(user_id).await?;
+
+        if let Some(display_name) = display_name {
+            user.display_name = display_name;
+        }
+        if let Some(bio) = bio {
+            user.bio = Some(bio);
+        }
+        if let Some(avatar_url) = avatar_url {
+            user.avatar_url = Some(avatar_url);
+        }
+
+        self.repo.update_user(&user).await?;
+        self.get_user(user_id).await
     }
 }
 
@@ -153,4 +234,8 @@ pub fn verify_password(password: &str, hash: &str) -> Result<bool, AuthError> {
     Ok(Argon2::default()
         .verify_password(password.as_bytes(), &parsed)
         .is_ok())
+}
+
+fn normalize_email(email: &str) -> String {
+    email.trim().to_ascii_lowercase()
 }

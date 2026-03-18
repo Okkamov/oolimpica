@@ -180,7 +180,9 @@ class _TrackingSessionScreenState
       final session =
           await ref.read(trackingStateProvider.notifier).stop();
       if (session != null && mounted) {
-        navigator.go('/tracking/summary/${session.id}');
+        navigator.go(
+          '/tracking/summary/${session.id}?activity_instance_id=${widget.activityInstanceId}',
+        );
       }
     }
   }

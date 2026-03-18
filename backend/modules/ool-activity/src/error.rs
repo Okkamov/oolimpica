@@ -32,6 +32,15 @@ pub enum ActivityError {
         to: String,
     },
 
+    /// The caller's view of instance state does not match persisted state.
+    #[error("instance state mismatch: expected {expected}, found {actual}")]
+    InstanceStateMismatch {
+        /// State provided by the caller.
+        expected: String,
+        /// State loaded from persistence.
+        actual: String,
+    },
+
     /// The definition must be published before instances can be created.
     #[error("definition must be published to create instances")]
     DefinitionNotPublished,

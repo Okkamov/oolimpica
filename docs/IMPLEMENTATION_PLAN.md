@@ -93,8 +93,8 @@ Month:  1        2        3        4        5        6        7
 | Verify Docker Compose | DevOps | Start PostgreSQL+PostGIS+TimescaleDB, Redis, NATS, Meilisearch, MinIO with `make infra-up`. Add a healthcheck script. |
 | Create database schemas | Backend | Run `make db-create` to create all 17 schemas. |
 | Verify Cargo workspace compiles | Backend | `cd backend && cargo check` — all crates compile (stubs). |
-| Python service skeleton | Backend | `cd services && uv sync` — FastAPI stubs. `uv run pytest` passes (empty test suite). |
-| Frontend skeleton | Frontend | `cd frontend/web && npm install && npm run dev` — Nuxt 3 app runs. |
+| Python service skeleton | Backend | `cd services && uv sync --all-extras` — FastAPI stubs. `uv run pytest` passes (empty test suite). |
+| Frontend skeleton | Frontend | `cd frontend/web && npm ci && npm run dev` — Nuxt 4 app runs. |
 
 ### Step 0.2 — Test infrastructure (Days 3–6) ← NEW
 
@@ -102,9 +102,9 @@ Month:  1        2        3        4        5        6        7
 |------|---------|
 | **Rust test dependencies** | Add to workspace `Cargo.toml`: `testcontainers = "0.21"` (for spinning up PostgreSQL+PostGIS+TimescaleDB in tests), `wiremock = "0.6"` (HTTP mocking), `proptest = "1"` (property-based testing), `criterion = "0.5"` (benchmarks), `cargo-tarpaulin` (coverage). |
 | **Test database setup** | Create `backend/tests/common/mod.rs` with helper to spin up test database (testcontainers), apply migrations, and return a `PgPool`. Alternatively, configure `sqlx::test` with a shared test database URL. |
-| **`make test` target** | `Makefile` target that runs: `cargo test --workspace` + `uv run pytest` + `npm run test:unit` + `npm run test:e2e`. Single command, all tests. |
-| **`make coverage` target** | Runs `cargo tarpaulin --workspace --out html` + `coverage run -m pytest` + `npx c8 vitest run`. Generates coverage reports. |
-| **CI test gates** | Update `.github/workflows/ci.yml`: all PRs must have `cargo test --workspace` green. Add coverage report as PR comment. Block merge if coverage drops below threshold. |
+| **`make test` target** | `Makefile` target that runs: Rust tests (`cargo test --all-targets`), Python tests (`uv run pytest`), web unit tests (`npm run test:unit`), and mobile tests (`flutter test`). Single command, all tests. |
+| **`make coverage` target** | _(Future enhancement)_ Would run `cargo tarpaulin --workspace --out html` + Python coverage + web coverage (c8). Not yet wired into this repo. |
+| **CI test gates** | `.github/workflows/ci.yml` currently runs: `cargo fmt`, `cargo clippy`, `cargo test --all-targets` for Rust; `ruff`, `mypy`, `pytest` for Python; `npm run lint`, `npm run check`, `npm run test:unit`, `npm run test:e2e`, `npm run build` for the web; `flutter analyze` and `flutter test` for mobile. Coverage and Docker image checks remain future work. |
 | **Frontend test setup** | Install Vitest, Vue Test Utils, Playwright, MSW (Mock Service Worker) in `frontend/web/`. Write a smoke test: app loads, renders title. |
 | **Python test setup** | Configure `pytest` with `pytest-asyncio`, `httpx` (TestClient), `factory_boy`. Write smoke test: FastAPI app starts. |
 | **Test data factories** | Create `backend/tests/common/factories.rs` with functions: `a_valid_user()`, `a_valid_activity()`, `a_valid_tracking_point()`. These produce test data with sensible defaults, unique IDs (UUIDv7). |

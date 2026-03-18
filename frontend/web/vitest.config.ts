@@ -12,7 +12,6 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",
-    environmentMatchGlobs: [["tests/component/**/*.test.ts", "happy-dom"]],
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],

@@ -115,15 +115,60 @@ class WizardNotifier extends StateNotifier<WizardState> {
       CreateActivityRequest(
         name: state.name.trim(),
         sportId: state.sportId!,
-        description:
-            state.description.trim().isEmpty ? null : state.description.trim(),
+        description: state.description.trim(),
         activityType: state.activityType.toLowerCase(),
         openness: state.openness.toLowerCase(),
         locality: state.locality.toLowerCase(),
+        timeConstraint: _buildTimeConstraint(),
+        roles: const [],
+        scoring: _buildScoringConfig(),
+        additionalSettings: state.additionalSettings,
       ),
     );
     final published = await _activityApi.publishActivity(created.id);
     return published;
+  }
+
+  Map<String, dynamic>? _buildTimeConstraint() {
+    if (state.isUnlimited) {
+      return {'type': 'unbounded'};
+    }
+
+    if (state.startTime != null && state.endTime != null) {
+      return {
+        'type': 'bounded',
+        'start': state.startTime!.toUtc().toIso8601String(),
+        'end': state.endTime!.toUtc().toIso8601String(),
+      };
+    }
+
+    return null;
+  }
+
+  Map<String, dynamic>? _buildScoringConfig() {
+    if (state.scoringConfig.isEmpty) {
+      return null;
+    }
+
+    final parameters = state.scoringConfig.entries.map((entry) {
+      final weightValue = entry.value;
+      final weight = weightValue is num
+          ? weightValue.toDouble()
+          : double.tryParse(weightValue.toString()) ?? 1.0;
+
+      return {
+        'name': entry.key,
+        'param_type': 'custom',
+        'weight': weight,
+      };
+    }).toList();
+
+    return {
+      'parameters': parameters,
+      'formula': null,
+      'dsl_code': null,
+      'rank_order': 'asc',
+    };
   }
 
   // ---- Reset ---------------------------------------------------------------

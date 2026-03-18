@@ -419,7 +419,7 @@ ACCEPTANCE:
 
 ```
 SETUP:
-  frontend/web/ — Nuxt 3 + Vue 3 + TypeScript + Vitest + Playwright
+  frontend/web/ — Nuxt 4 + Vue 3 + TypeScript + Vitest + Playwright
 
 TESTS TO WRITE AND MAKE PASS:
   frontend/web/src/lib/api/client.test.ts      — API client unit tests (mocked fetch)

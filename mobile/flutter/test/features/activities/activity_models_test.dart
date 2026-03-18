@@ -9,6 +9,7 @@ void main() {
         'version': 1,
         'author_id': 'user-1',
         'sport_id': 'running',
+        'route_id': '550e8400-e29b-41d4-a716-446655440000',
         'name': '5K Run',
         'description': 'A morning 5K run',
         'activity_type': 'individual',
@@ -23,6 +24,7 @@ void main() {
       expect(model.version, 1);
       expect(model.authorId, 'user-1');
       expect(model.sportId, 'running');
+      expect(model.routeId, '550e8400-e29b-41d4-a716-446655440000');
       expect(model.name, '5K Run');
       expect(model.description, 'A morning 5K run');
       expect(model.activityType, 'individual');
@@ -33,6 +35,7 @@ void main() {
       final serialized = model.toJson();
       expect(serialized['author_id'], 'user-1');
       expect(serialized['sport_id'], 'running');
+      expect(serialized['route_id'], '550e8400-e29b-41d4-a716-446655440000');
       expect(serialized['activity_type'], 'individual');
       expect(serialized['created_at'], '2026-01-01T00:00:00Z');
       expect(serialized['updated_at'], '2026-01-02T00:00:00Z');
@@ -107,6 +110,7 @@ void main() {
       const request = CreateActivityRequest(
         name: 'Morning Run',
         sportId: 'running',
+        routeId: '550e8400-e29b-41d4-a716-446655440000',
         description: 'A quick run',
         activityType: 'individual',
         openness: 'open',
@@ -115,6 +119,7 @@ void main() {
       final json = request.toJson();
       expect(json['name'], 'Morning Run');
       expect(json['sport_id'], 'running');
+      expect(json['route_id'], '550e8400-e29b-41d4-a716-446655440000');
       expect(json['activity_type'], 'individual');
       expect(json.containsKey('sport_id'), isTrue);
       expect(json.containsKey('activity_type'), isTrue);
@@ -124,6 +129,7 @@ void main() {
       final json = {
         'name': 'Test',
         'sport_id': 's1',
+        'route_id': '550e8400-e29b-41d4-a716-446655440000',
         'description': null,
         'activity_type': 'group',
         'openness': 'closed',
@@ -132,6 +138,7 @@ void main() {
       final request = CreateActivityRequest.fromJson(json);
       expect(request.name, 'Test');
       expect(request.sportId, 's1');
+      expect(request.routeId, '550e8400-e29b-41d4-a716-446655440000');
       expect(request.description, isNull);
       expect(CreateActivityRequest.fromJson(request.toJson()), request);
     });

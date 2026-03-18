@@ -54,12 +54,12 @@ services-lint: ## Lint Python code
 	cd services && uv run ruff check .
 
 services-typecheck: ## Type-check Python code
-	cd services && uv run mypy .
+	cd services && if find . -path './.venv' -prune -o \( -name "*.py" -o -name "*.pyi" \) -print | grep -q .; then uv run mypy .; else echo "No Python files found; skipping mypy."; fi
 
 # ─── Frontend (Vue / Nuxt) ──────────────────────────────────────
 
 frontend-install: ## Install frontend dependencies
-	cd frontend/web && npm install
+	cd frontend/web && npm ci
 
 frontend-dev: ## Run frontend dev server
 	cd frontend/web && npm run dev
@@ -73,10 +73,22 @@ frontend-lint: ## Lint frontend code
 frontend-check: ## Type-check frontend
 	cd frontend/web && npm run check
 
+frontend-test-unit: ## Run frontend unit and component tests
+	cd frontend/web && npm run test:unit
+
+frontend-test-e2e: ## Run frontend Playwright smoke tests
+	cd frontend/web && npm run test:e2e
+
 # ─── Mobile (Flutter) ────────────────────────────────────────────
 
 mobile-run: ## Run Flutter app
 	cd mobile/flutter && flutter run
+
+mobile-analyze: ## Analyze Flutter app
+	cd mobile/flutter && flutter pub get && dart run build_runner build --delete-conflicting-outputs && flutter analyze
+
+mobile-test: ## Run Flutter tests
+	cd mobile/flutter && flutter pub get && dart run build_runner build --delete-conflicting-outputs && flutter test
 
 mobile-build-android: ## Build Android APK
 	cd mobile/flutter && flutter build apk
@@ -97,23 +109,23 @@ proto-gen: ## Generate protobuf code for Rust and Python
 
 # ─── Testing ─────────────────────────────────────────────────────
 
-test: test-rust test-python ## Run all tests
+test: test-rust test-python frontend-test-unit mobile-test ## Run all tests
 
 test-rust: ## Run Rust tests
 	cd backend && cargo test --all-targets
 
 test-python: ## Run Python tests
-	cd services && uv run pytest
+	cd services && if find . -path './.venv' -prune -o \( -name "test_*.py" -o -path "*/tests/*.py" \) -print | grep -q .; then uv run pytest; else echo "No Python tests found; skipping pytest."; fi
 
 test-e2e: ## Run end-to-end tests
-	cd tests/e2e && npx playwright test
+	$(MAKE) frontend-test-e2e
 
 test-load: ## Run load tests (k6)
-	cd tests/load && k6 run main.js
+	@if [ -d tests/load ]; then cd tests/load && k6 run main.js; else echo "No load tests found; skipping."; fi
 
 # ─── Quality ─────────────────────────────────────────────────────
 
-check: backend-fmt backend-clippy services-lint services-typecheck frontend-lint frontend-check ## Run all checks
+check: backend-fmt backend-clippy services-lint services-typecheck frontend-lint frontend-check mobile-analyze ## Run all checks
 
 # ─── Database ────────────────────────────────────────────────────
 

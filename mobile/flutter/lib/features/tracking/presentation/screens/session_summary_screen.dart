@@ -7,10 +7,12 @@ import 'package:oolimpica/features/tracking/data/repositories/tracking_repositor
 class SessionSummaryScreen extends ConsumerWidget {
   const SessionSummaryScreen({
     required this.sessionId,
+    required this.activityInstanceId,
     super.key,
   });
 
   final String sessionId;
+  final String activityInstanceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,6 +83,17 @@ class SessionSummaryScreen extends ConsumerWidget {
               },
               icon: const Icon(Icons.share),
               label: const Text('Share'),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              key: const Key('section_compare_button'),
+              onPressed: activityInstanceId.isEmpty
+                  ? null
+                  : () => context.push(
+                        '/tracking/section-comparison?activity_instance_id=$activityInstanceId&current_session_id=$sessionId',
+                      ),
+              icon: const Icon(Icons.route),
+              label: const Text('Compare Route Section'),
             ),
             const SizedBox(height: 12),
             OutlinedButton(

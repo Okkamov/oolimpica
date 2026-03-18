@@ -55,6 +55,7 @@ fn row_to_definition(row: &sqlx::postgres::PgRow) -> Result<ActivityDefinition, 
         version: row.try_get::<i32, _>("version")? as u32,
         author_id: UserId(row.try_get::<Uuid, _>("author_id")?),
         sport_id: SportId(row.try_get::<Uuid, _>("sport_id")?),
+        route_id: row.try_get::<Option<Uuid>, _>("route_id")?,
         name: row.try_get("name")?,
         description: row.try_get("description")?,
         activity_type: text_to_enum(row.try_get::<&str, _>("activity_type")?)?,
@@ -105,11 +106,38 @@ impl ActivityRepository for PgActivityRepository {
         new: &NewActivityDefinition,
     ) -> Result<ActivityDefinition, DbError> {
         let id = ActivityId::new();
+        let mut tx = self.pool.inner().begin().await?;
+
+        if let Some(route_id) = new.route_id {
+            let maybe_route = sqlx::query(
+                r#"
+                SELECT activity_def_id
+                FROM maps.routes
+                WHERE id = $1
+                FOR UPDATE
+                "#,
+            )
+            .bind(route_id)
+            .fetch_optional(&mut *tx)
+            .await?;
+
+            let Some(route_row) = maybe_route else {
+                return Err(DbError::NotFound(format!("route {route_id} not found")));
+            };
+
+            let linked_activity_id = route_row.try_get::<Option<Uuid>, _>("activity_def_id")?;
+            if let Some(existing_activity_id) = linked_activity_id {
+                return Err(DbError::CheckViolation(format!(
+                    "route {route_id} is already linked to activity definition {existing_activity_id}"
+                )));
+            }
+        }
 
         let row = sqlx::query(
             r#"
             INSERT INTO activity.activity_definitions (
                 id, version, author_id, sport_id,
+                route_id,
                 name, description,
                 activity_type, openness, locality,
                 time_constraint, roles, data_sources, scoring,
@@ -117,10 +145,11 @@ impl ActivityRepository for PgActivityRepository {
             )
             VALUES (
                 $1, 1, $2, $3,
-                $4, $5,
-                $6, $7, $8,
-                $9, $10, $11, $12,
-                $13, $14, $15
+                $4,
+                $5, $6,
+                $7, $8, $9,
+                $10, $11, $12, $13,
+                $14, $15, $16
             )
             RETURNING *
             "#,
@@ -128,6 +157,7 @@ impl ActivityRepository for PgActivityRepository {
         .bind(id.0)
         .bind(author_id.0)
         .bind(new.sport_id.0)
+        .bind(new.route_id)
         .bind(&new.name)
         .bind(&new.description)
         .bind(enum_to_text(&new.activity_type))
@@ -152,8 +182,24 @@ impl ActivityRepository for PgActivityRepository {
         .bind(&new.additional_settings)
         .bind(enum_to_text(&ActivityDefinitionState::Draft))
         .bind(new.parent_id.map(|pid| pid.0))
-        .fetch_one(self.pool.inner())
+        .fetch_one(&mut *tx)
         .await?;
+
+        if let Some(route_id) = new.route_id {
+            sqlx::query(
+                r#"
+                UPDATE maps.routes
+                SET activity_def_id = $1, updated_at = NOW()
+                WHERE id = $2
+                "#,
+            )
+            .bind(id.0)
+            .bind(route_id)
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        tx.commit().await?;
 
         row_to_definition(&row)
     }
@@ -297,6 +343,21 @@ impl ActivityRepository for PgActivityRepository {
         row_to_instance(&row)
     }
 
+    async fn find_instance_by_id(
+        &self,
+        id: ActivityInstanceId,
+    ) -> Result<Option<ActivityInstance>, DbError> {
+        let maybe_row = sqlx::query("SELECT * FROM activity.activity_instances WHERE id = $1")
+            .bind(id.0)
+            .fetch_optional(self.pool.inner())
+            .await?;
+
+        match maybe_row {
+            Some(row) => Ok(Some(row_to_instance(&row)?)),
+            None => Ok(None),
+        }
+    }
+
     /// Update only the `state` (and `updated_at`) of an activity instance.
     ///
     /// Used to drive instances through the lifecycle state machine.
@@ -308,7 +369,16 @@ impl ActivityRepository for PgActivityRepository {
         let result = sqlx::query(
             r#"
             UPDATE activity.activity_instances
-            SET state = $1, updated_at = NOW()
+            SET state = $1,
+                started_at = CASE
+                    WHEN $1 = 'active' AND started_at IS NULL THEN NOW()
+                    ELSE started_at
+                END,
+                completed_at = CASE
+                    WHEN $1 = 'completed' THEN NOW()
+                    ELSE completed_at
+                END,
+                updated_at = NOW()
             WHERE id = $2
             "#,
         )

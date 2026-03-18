@@ -13,6 +13,7 @@ use ool_domain::activity::{
     RoleDefinition, ScoringConfig, ScoringParameter, ScoringParameterType, SportId, TimeConstraint,
 };
 use ool_domain::user::UserId;
+use uuid::Uuid;
 
 // ── Mock Repository ──────────────────────────────────────────────────
 
@@ -41,6 +42,7 @@ impl ActivityRepository for MockActivityRepository {
             version: 1,
             author_id,
             sport_id: new.sport_id,
+            route_id: new.route_id,
             name: new.name.clone(),
             description: new.description.clone(),
             activity_type: new.activity_type,
@@ -134,6 +136,14 @@ impl ActivityRepository for MockActivityRepository {
         Ok(instance)
     }
 
+    async fn find_instance_by_id(
+        &self,
+        id: ActivityInstanceId,
+    ) -> Result<Option<ActivityInstance>, DbError> {
+        let s = self.state.lock().unwrap();
+        Ok(s.instances.get(&id).cloned())
+    }
+
     async fn update_instance_state(
         &self,
         id: ActivityInstanceId,
@@ -145,6 +155,12 @@ impl ActivityRepository for MockActivityRepository {
             .get_mut(&id)
             .ok_or_else(|| DbError::NotFound(format!("instance {id}")))?;
         inst.state = state;
+        if state == ActivityState::Active && inst.started_at.is_none() {
+            inst.started_at = Some(Utc::now());
+        }
+        if state == ActivityState::Completed {
+            inst.completed_at = Some(Utc::now());
+        }
         inst.updated_at = Utc::now();
         Ok(())
     }
@@ -156,6 +172,7 @@ impl ActivityRepository for MockActivityRepository {
 fn sample_new_definition() -> NewActivityDefinition {
     NewActivityDefinition {
         sport_id: SportId::new(),
+        route_id: None,
         name: "Test Run".to_string(),
         description: "A test running activity".to_string(),
         activity_type: ActivityType::Individual,
@@ -206,6 +223,25 @@ fn test_create_definition_returns_draft_state() {
         assert_eq!(def.state, ActivityDefinitionState::Draft);
         assert_eq!(def.author_id, author);
         assert_eq!(def.name, "Test Run");
+    });
+}
+
+#[test]
+fn test_create_definition_preserves_route_id() {
+    block_on(async {
+        let repo = MockActivityRepository::default();
+        let service = ActivityService::new(repo);
+        let author = UserId::new();
+        let route_id = Uuid::now_v7();
+        let mut new_definition = sample_new_definition();
+        new_definition.route_id = Some(route_id);
+
+        let def = service
+            .create_definition(author, &new_definition)
+            .await
+            .expect("create_definition should succeed");
+
+        assert_eq!(def.route_id, Some(route_id));
     });
 }
 
@@ -362,44 +398,55 @@ fn test_valid_instance_state_transitions() {
 
         // Draft -> Published
         let state = service
-            .transition_instance(id, ActivityState::Draft, ActivityState::Published)
+            .transition_instance(def.id, id, ActivityState::Draft, ActivityState::Published)
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Published);
 
         // Published -> Active
         let state = service
-            .transition_instance(id, ActivityState::Published, ActivityState::Active)
+            .transition_instance(def.id, id, ActivityState::Published, ActivityState::Active)
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Active);
 
         // Active -> Paused
         let state = service
-            .transition_instance(id, ActivityState::Active, ActivityState::Paused)
+            .transition_instance(def.id, id, ActivityState::Active, ActivityState::Paused)
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Paused);
 
         // Paused -> Active (resume)
         let state = service
-            .transition_instance(id, ActivityState::Paused, ActivityState::Active)
+            .transition_instance(def.id, id, ActivityState::Paused, ActivityState::Active)
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Active);
 
         // Active -> Completed
         let state = service
-            .transition_instance(id, ActivityState::Active, ActivityState::Completed)
+            .transition_instance(def.id, id, ActivityState::Active, ActivityState::Completed)
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Completed);
 
         // Completed -> Archived
         let state = service
-            .transition_instance(id, ActivityState::Completed, ActivityState::Archived)
+            .transition_instance(
+                def.id,
+                id,
+                ActivityState::Completed,
+                ActivityState::Archived,
+            )
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Archived);
     });
 }
@@ -420,41 +467,70 @@ fn test_cancel_from_any_non_archived_state() {
         // Test cancel from Draft.
         let instance = service.create_instance(def.id).await.unwrap();
         let state = service
-            .transition_instance(instance.id, ActivityState::Draft, ActivityState::Cancelled)
+            .transition_instance(
+                def.id,
+                instance.id,
+                ActivityState::Draft,
+                ActivityState::Cancelled,
+            )
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Cancelled);
 
         // Test cancel from Published.
         let instance = service.create_instance(def.id).await.unwrap();
         service
-            .transition_instance(instance.id, ActivityState::Draft, ActivityState::Published)
+            .transition_instance(
+                def.id,
+                instance.id,
+                ActivityState::Draft,
+                ActivityState::Published,
+            )
             .await
             .unwrap();
         let state = service
             .transition_instance(
+                def.id,
                 instance.id,
                 ActivityState::Published,
                 ActivityState::Cancelled,
             )
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Cancelled);
 
         // Test cancel from Active.
         let instance = service.create_instance(def.id).await.unwrap();
         service
-            .transition_instance(instance.id, ActivityState::Draft, ActivityState::Published)
+            .transition_instance(
+                def.id,
+                instance.id,
+                ActivityState::Draft,
+                ActivityState::Published,
+            )
             .await
             .unwrap();
         service
-            .transition_instance(instance.id, ActivityState::Published, ActivityState::Active)
+            .transition_instance(
+                def.id,
+                instance.id,
+                ActivityState::Published,
+                ActivityState::Active,
+            )
             .await
             .unwrap();
         let state = service
-            .transition_instance(instance.id, ActivityState::Active, ActivityState::Cancelled)
+            .transition_instance(
+                def.id,
+                instance.id,
+                ActivityState::Active,
+                ActivityState::Cancelled,
+            )
             .await
-            .unwrap();
+            .unwrap()
+            .state;
         assert_eq!(state, ActivityState::Cancelled);
     });
 }
@@ -476,7 +552,7 @@ fn test_invalid_state_transitions_are_rejected() {
 
         // Draft -> Active (must go through Published first)
         let err = service
-            .transition_instance(id, ActivityState::Draft, ActivityState::Active)
+            .transition_instance(def.id, id, ActivityState::Draft, ActivityState::Active)
             .await
             .expect_err("Draft -> Active should be invalid");
         assert!(
@@ -486,7 +562,7 @@ fn test_invalid_state_transitions_are_rejected() {
 
         // Draft -> Completed (must go through Published -> Active first)
         let err = service
-            .transition_instance(id, ActivityState::Draft, ActivityState::Completed)
+            .transition_instance(def.id, id, ActivityState::Draft, ActivityState::Completed)
             .await
             .expect_err("Draft -> Completed should be invalid");
         assert!(
@@ -496,12 +572,90 @@ fn test_invalid_state_transitions_are_rejected() {
 
         // Draft -> Archived (not a valid transition)
         let err = service
-            .transition_instance(id, ActivityState::Draft, ActivityState::Archived)
+            .transition_instance(def.id, id, ActivityState::Draft, ActivityState::Archived)
             .await
             .expect_err("Draft -> Archived should be invalid");
         assert!(
             matches!(err, ActivityError::InvalidStateTransition { .. }),
             "expected InvalidStateTransition, got {err:?}"
+        );
+    });
+}
+
+#[test]
+fn test_transition_rejects_stale_client_state() {
+    block_on(async {
+        let repo = MockActivityRepository::default();
+        let service = ActivityService::new(repo);
+        let author = UserId::new();
+
+        let def = service
+            .create_definition(author, &sample_new_definition())
+            .await
+            .unwrap();
+        service.publish_definition(def.id).await.unwrap();
+        let instance = service.create_instance(def.id).await.unwrap();
+
+        service
+            .transition_instance(
+                def.id,
+                instance.id,
+                ActivityState::Draft,
+                ActivityState::Published,
+            )
+            .await
+            .unwrap();
+
+        let err = service
+            .transition_instance(
+                def.id,
+                instance.id,
+                ActivityState::Draft,
+                ActivityState::Active,
+            )
+            .await
+            .expect_err("stale client state should be rejected");
+
+        assert!(
+            matches!(err, ActivityError::InstanceStateMismatch { .. }),
+            "expected InstanceStateMismatch, got {err:?}"
+        );
+    });
+}
+
+#[test]
+fn test_transition_rejects_wrong_parent_definition() {
+    block_on(async {
+        let repo = MockActivityRepository::default();
+        let service = ActivityService::new(repo);
+        let author = UserId::new();
+
+        let def_a = service
+            .create_definition(author, &sample_new_definition())
+            .await
+            .unwrap();
+        let def_b = service
+            .create_definition(author, &sample_new_definition())
+            .await
+            .unwrap();
+        service.publish_definition(def_a.id).await.unwrap();
+        service.publish_definition(def_b.id).await.unwrap();
+
+        let instance = service.create_instance(def_a.id).await.unwrap();
+
+        let err = service
+            .transition_instance(
+                def_b.id,
+                instance.id,
+                ActivityState::Draft,
+                ActivityState::Published,
+            )
+            .await
+            .expect_err("wrong parent definition should be rejected");
+
+        assert!(
+            matches!(err, ActivityError::InstanceNotFound(_)),
+            "expected InstanceNotFound, got {err:?}"
         );
     });
 }
@@ -523,19 +677,24 @@ fn test_archived_cannot_transition() {
 
         // Drive to Archived: Draft -> Published -> Active -> Completed -> Archived
         service
-            .transition_instance(id, ActivityState::Draft, ActivityState::Published)
+            .transition_instance(def.id, id, ActivityState::Draft, ActivityState::Published)
             .await
             .unwrap();
         service
-            .transition_instance(id, ActivityState::Published, ActivityState::Active)
+            .transition_instance(def.id, id, ActivityState::Published, ActivityState::Active)
             .await
             .unwrap();
         service
-            .transition_instance(id, ActivityState::Active, ActivityState::Completed)
+            .transition_instance(def.id, id, ActivityState::Active, ActivityState::Completed)
             .await
             .unwrap();
         service
-            .transition_instance(id, ActivityState::Completed, ActivityState::Archived)
+            .transition_instance(
+                def.id,
+                id,
+                ActivityState::Completed,
+                ActivityState::Archived,
+            )
             .await
             .unwrap();
 
@@ -547,7 +706,7 @@ fn test_archived_cannot_transition() {
             ActivityState::Cancelled,
         ] {
             let err = service
-                .transition_instance(id, ActivityState::Archived, target)
+                .transition_instance(def.id, id, ActivityState::Archived, target)
                 .await
                 .expect_err(&format!("Archived -> {target:?} should be invalid"));
             assert!(
@@ -575,7 +734,7 @@ fn test_cancelled_cannot_transition() {
 
         // Cancel from Draft.
         service
-            .transition_instance(id, ActivityState::Draft, ActivityState::Cancelled)
+            .transition_instance(def.id, id, ActivityState::Draft, ActivityState::Cancelled)
             .await
             .unwrap();
 
@@ -588,7 +747,7 @@ fn test_cancelled_cannot_transition() {
             ActivityState::Archived,
         ] {
             let err = service
-                .transition_instance(id, ActivityState::Cancelled, target)
+                .transition_instance(def.id, id, ActivityState::Cancelled, target)
                 .await
                 .expect_err(&format!("Cancelled -> {target:?} should be invalid"));
             assert!(

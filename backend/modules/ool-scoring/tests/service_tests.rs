@@ -36,6 +36,7 @@ impl ScoreRepository for MockScoreRepo {
     async fn get_leaderboard(
         &self,
         _instance_id: ActivityInstanceId,
+        _rank_order: RankOrder,
         limit: u32,
     ) -> Result<Vec<LeaderboardEntry>, DbError> {
         let lb = self.leaderboard.lock().unwrap();
@@ -95,6 +96,30 @@ fn test_process_event_upserts_score() {
         let stored = repo.scores.lock().unwrap();
         assert_eq!(stored.len(), 1);
         assert!((stored[0].value - 55.0).abs() < f64::EPSILON);
+    });
+}
+
+#[test]
+fn test_process_event_rejects_empty_scoring_config() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    rt.block_on(async {
+        let repo = MockScoreRepo::default();
+        let service = ScoringService::new(repo);
+
+        let config = make_config(vec![], RankOrder::Asc);
+        let instance_id = ActivityInstanceId::new();
+        let user_id = UserId::new();
+        let event = make_event(user_id, json!({"time": 55.0}));
+
+        let err = service
+            .process_event(instance_id, &config, &event)
+            .await
+            .expect_err("empty scoring config should be rejected");
+
+        assert!(matches!(
+            err,
+            ool_scoring::error::ScoringError::NoParameters
+        ));
     });
 }
 
@@ -171,7 +196,10 @@ fn test_get_leaderboard_returns_entries() {
         let service = ScoringService::new(repo);
         let instance_id = ActivityInstanceId::new();
 
-        let entries = service.get_leaderboard(instance_id, 2).await.unwrap();
+        let entries = service
+            .get_leaderboard(instance_id, RankOrder::Desc, 2)
+            .await
+            .unwrap();
         assert_eq!(entries.len(), 2);
         assert_eq!(entries[0].rank, 1);
         assert_eq!(entries[0].display_name, "Alice");
@@ -188,7 +216,10 @@ fn test_get_leaderboard_empty() {
         let service = ScoringService::new(repo);
         let instance_id = ActivityInstanceId::new();
 
-        let entries = service.get_leaderboard(instance_id, 10).await.unwrap();
+        let entries = service
+            .get_leaderboard(instance_id, RankOrder::Desc, 10)
+            .await
+            .unwrap();
         assert!(entries.is_empty());
     });
 }

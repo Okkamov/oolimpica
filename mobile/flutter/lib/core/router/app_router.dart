@@ -23,6 +23,7 @@ import 'package:oolimpica/features/splash/presentation/screens/splash_screen.dar
 import 'package:oolimpica/features/support/presentation/screens/create_ticket_screen.dart';
 import 'package:oolimpica/features/support/presentation/screens/ticket_detail_screen.dart';
 import 'package:oolimpica/features/support/presentation/screens/ticket_list_screen.dart';
+import 'package:oolimpica/features/tracking/presentation/screens/route_section_comparison_screen.dart';
 import 'package:oolimpica/features/tracking/presentation/screens/session_summary_screen.dart';
 import 'package:oolimpica/features/tracking/presentation/screens/tracking_session_screen.dart';
 
@@ -41,6 +42,7 @@ abstract final class AppRoutes {
   static const String chat = 'chat';
   static const String trackingSession = 'trackingSession';
   static const String trackingSummary = 'trackingSummary';
+  static const String trackingSectionComparison = 'trackingSectionComparison';
   static const String media = 'media';
   static const String notifications = 'notifications';
   static const String support = 'support';
@@ -153,6 +155,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.trackingSummary,
         builder: (context, state) => SessionSummaryScreen(
           sessionId: state.pathParameters['id']!,
+          activityInstanceId:
+              state.uri.queryParameters['activity_instance_id'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/tracking/section-comparison',
+        name: AppRoutes.trackingSectionComparison,
+        builder: (context, state) => RouteSectionComparisonScreen(
+          activityInstanceId:
+              state.uri.queryParameters['activity_instance_id'] ?? '',
+          currentSessionId: state.uri.queryParameters['current_session_id'],
         ),
       ),
       GoRoute(

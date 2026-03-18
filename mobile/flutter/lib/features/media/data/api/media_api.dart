@@ -14,10 +14,14 @@ class MediaApi {
   Future<MediaAsset> initiateUpload(InitiateUploadRequest request) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
-        '/media/initiate',
-        data: request.toJson(),
+        '/media/upload',
+        data: {
+          'original_filename': request.filename,
+          'mime_type': request.contentType,
+          'size_bytes': request.sizeBytes,
+        },
       );
-      return MediaAsset.fromJson(response.data!);
+      return MediaAsset.fromJson(_normalizeAsset(response.data!));
     } on DioException catch (e) {
       if (e.response != null) throw ApiException.fromResponse(e.response!);
       rethrow;
@@ -29,7 +33,7 @@ class MediaApi {
       final response = await _dio.get<Map<String, dynamic>>(
         '/media/$id',
       );
-      return MediaAsset.fromJson(response.data!);
+      return MediaAsset.fromJson(_normalizeAsset(response.data!));
     } on DioException catch (e) {
       if (e.response != null) throw ApiException.fromResponse(e.response!);
       rethrow;
@@ -40,15 +44,30 @@ class MediaApi {
     try {
       final response = await _dio.get<List<dynamic>>(
         '/media',
-        queryParameters: {'limit': limit, 'offset': offset},
+        queryParameters: {'limit': limit},
       );
       return (response.data ?? [])
           .cast<Map<String, dynamic>>()
+          .map(_normalizeAsset)
           .map(MediaAsset.fromJson)
           .toList();
     } on DioException catch (e) {
       if (e.response != null) throw ApiException.fromResponse(e.response!);
       rethrow;
     }
+  }
+
+  Map<String, dynamic> _normalizeAsset(Map<String, dynamic> json) {
+    final url = json['cdn_url']?.toString() ?? '';
+
+    return {
+      'id': json['id'],
+      'filename': json['original_filename'],
+      'content_type': json['mime_type'],
+      'url': url,
+      'thumbnail_url': url.isEmpty ? null : url,
+      'size_bytes': json['size_bytes'],
+      'created_at': json['created_at'],
+    };
   }
 }

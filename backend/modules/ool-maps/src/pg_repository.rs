@@ -187,6 +187,36 @@ impl MapsRepository for PgMapsRepository {
     async fn create_route(&self, route: &Route) -> Result<Route, DbError> {
         let geojson = waypoints_to_geojson(&route.waypoints);
         let properties = route_properties(&route.description, route.created_by);
+        let mut tx = self.pool.inner().begin().await?;
+
+        if let Some(activity_id) = route.activity_id {
+            let maybe_activity = sqlx::query(
+                r#"
+                SELECT route_id
+                FROM activity.activity_definitions
+                WHERE id = $1
+                FOR UPDATE
+                "#,
+            )
+            .bind(activity_id.0)
+            .fetch_optional(&mut *tx)
+            .await?;
+
+            let Some(activity_row) = maybe_activity else {
+                return Err(DbError::NotFound(format!(
+                    "activity definition {} not found",
+                    activity_id
+                )));
+            };
+
+            let linked_route_id = activity_row.try_get::<Option<Uuid>, _>("route_id")?;
+            if let Some(existing_route_id) = linked_route_id {
+                return Err(DbError::CheckViolation(format!(
+                    "activity definition {} is already linked to route {existing_route_id}",
+                    activity_id
+                )));
+            }
+        }
 
         let row = sqlx::query(
             r#"
@@ -209,8 +239,24 @@ impl MapsRepository for PgMapsRepository {
         .bind(&geojson)
         .bind(route.total_distance_meters)
         .bind(&properties)
-        .fetch_one(self.pool.inner())
+        .fetch_one(&mut *tx)
         .await?;
+
+        if let Some(activity_id) = route.activity_id {
+            sqlx::query(
+                r#"
+                UPDATE activity.activity_definitions
+                SET route_id = $1, updated_at = NOW()
+                WHERE id = $2
+                "#,
+            )
+            .bind(route.id.0)
+            .bind(activity_id.0)
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        tx.commit().await?;
 
         map_route_row(&row)
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oolimpica/core/theme/app_colors.dart';
+import 'package:oolimpica/features/activities/data/constants/activity_sports.dart';
 import 'package:oolimpica/features/activities/data/models/activity_models.dart';
 import 'package:oolimpica/features/activities/data/repositories/activity_repository.dart';
 import 'package:shimmer/shimmer.dart';
@@ -90,7 +91,35 @@ class _ActivityListScreenState extends ConsumerState<ActivityListScreen> {
   Future<void> _refresh() async {
     ref.read(_offsetProvider.notifier).state = 0;
     ref.read(_accumulatedActivitiesProvider.notifier).state = [];
+    setState(() {
+      _hasMore = true;
+      _loadingMore = false;
+    });
     ref.invalidate(activityListProvider);
+  }
+
+  void _resetPagingState() {
+    ref.read(_offsetProvider.notifier).state = 0;
+    ref.read(_accumulatedActivitiesProvider.notifier).state = [];
+    setState(() {
+      _hasMore = true;
+      _loadingMore = false;
+    });
+  }
+
+  void _setSportFilter(String? value) {
+    ref.read(_sportFilterProvider.notifier).state = value;
+    _resetPagingState();
+  }
+
+  void _setTypeFilter(String? value) {
+    ref.read(_typeFilterProvider.notifier).state = value;
+    _resetPagingState();
+  }
+
+  void _setStateFilter(String? value) {
+    ref.read(_stateFilterProvider.notifier).state = value;
+    _resetPagingState();
   }
 
   @override
@@ -120,7 +149,7 @@ class _ActivityListScreenState extends ConsumerState<ActivityListScreen> {
           }
         });
       }
-      if (list.length < _pageSize) _hasMore = false;
+      _hasMore = list.length >= _pageSize;
     });
 
     final allActivities = ref.watch(_accumulatedActivitiesProvider);
@@ -169,25 +198,36 @@ class _ActivityListScreenState extends ConsumerState<ActivityListScreen> {
                 _FilterChip(
                   label: 'Sport',
                   value: ref.watch(_sportFilterProvider),
-                  options: const ['running', 'cycling', 'swimming'],
-                  onSelected: (v) =>
-                      ref.read(_sportFilterProvider.notifier).state = v,
+                  options: activitySports
+                      .map(
+                        (sport) => FilterOption(
+                          value: sport.id,
+                          label: sport.name,
+                        ),
+                      )
+                      .toList(),
+                  onSelected: _setSportFilter,
                 ),
                 const SizedBox(width: 8),
                 _FilterChip(
                   label: 'Type',
                   value: ref.watch(_typeFilterProvider),
-                  options: const ['individual', 'group'],
-                  onSelected: (v) =>
-                      ref.read(_typeFilterProvider.notifier).state = v,
+                  options: const [
+                    FilterOption(value: 'individual', label: 'Individual'),
+                    FilterOption(value: 'group', label: 'Group'),
+                  ],
+                  onSelected: _setTypeFilter,
                 ),
                 const SizedBox(width: 8),
                 _FilterChip(
                   label: 'State',
                   value: ref.watch(_stateFilterProvider),
-                  options: const ['draft', 'published', 'deprecated'],
-                  onSelected: (v) =>
-                      ref.read(_stateFilterProvider.notifier).state = v,
+                  options: const [
+                    FilterOption(value: 'draft', label: 'Draft'),
+                    FilterOption(value: 'published', label: 'Published'),
+                    FilterOption(value: 'deprecated', label: 'Deprecated'),
+                  ],
+                  onSelected: _setStateFilter,
                 ),
               ],
             ),
@@ -439,7 +479,7 @@ class _FilterChip extends StatelessWidget {
   });
   final String label;
   final String? value;
-  final List<String> options;
+  final List<FilterOption> options;
   final ValueChanged<String?> onSelected;
 
   @override
@@ -450,15 +490,15 @@ class _FilterChip extends StatelessWidget {
         const PopupMenuItem(value: null, child: Text('All')),
         ...options.map(
           (o) => PopupMenuItem(
-            value: o,
-            child: Text(o[0].toUpperCase() + o.substring(1)),
+            value: o.value,
+            child: Text(o.label),
           ),
         ),
       ],
       child: Chip(
         label: Text(
           value != null
-              ? '$label: ${value![0].toUpperCase()}${value!.substring(1)}'
+              ? '$label: ${options.firstWhere((o) => o.value == value).label}'
               : label,
         ),
         deleteIcon: value != null ? const Icon(Icons.close, size: 16) : null,
@@ -467,6 +507,16 @@ class _FilterChip extends StatelessWidget {
       ),
     );
   }
+}
+
+class FilterOption {
+  const FilterOption({
+    required this.value,
+    required this.label,
+  });
+
+  final String value;
+  final String label;
 }
 
 class _ShimmerList extends StatelessWidget {

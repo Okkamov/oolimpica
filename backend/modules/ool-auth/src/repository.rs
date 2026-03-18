@@ -104,13 +104,79 @@ impl UserRepository for PgUserRepository {
         let maybe_row = sqlx::query(
             "SELECT id, email, display_name, bio, avatar_url, \
                     email_verified, totp_enabled, created_at, updated_at \
-             FROM auth.users WHERE email = $1",
+             FROM auth.users WHERE LOWER(email) = LOWER($1)",
         )
         .bind(email)
         .fetch_optional(&self.pool)
         .await?;
 
         Ok(maybe_row.map(map_user_row))
+    }
+
+    /// Look up the stored password hash for a user by email address.
+    async fn get_password_hash_by_email(&self, email: &str) -> Result<Option<String>, DbError> {
+        let maybe_row = sqlx::query(
+            "SELECT password_hash FROM auth.credentials WHERE LOWER(email) = LOWER($1)",
+        )
+        .bind(email)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(maybe_row.map(|row| row.get("password_hash")))
+    }
+
+    /// Create a persisted refresh-token session row.
+    async fn create_refresh_session(
+        &self,
+        session_id: Uuid,
+        user_id: UserId,
+        refresh_token_hash: &str,
+        expires_at: DateTime<Utc>,
+    ) -> Result<(), DbError> {
+        sqlx::query(
+            "INSERT INTO auth.sessions (id, user_id, device_id, refresh_token_hash, expires_at) \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(session_id)
+        .bind(user_id.0)
+        .bind("unknown")
+        .bind(refresh_token_hash)
+        .bind(expires_at)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    /// Fetch the refresh-token hash for a non-revoked, unexpired session.
+    async fn get_active_refresh_token_hash(
+        &self,
+        session_id: Uuid,
+        user_id: UserId,
+        now: DateTime<Utc>,
+    ) -> Result<Option<String>, DbError> {
+        let maybe_row = sqlx::query(
+            "SELECT refresh_token_hash \
+             FROM auth.sessions \
+             WHERE id = $1 AND user_id = $2 AND revoked = FALSE AND expires_at > $3",
+        )
+        .bind(session_id)
+        .bind(user_id.0)
+        .bind(now)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(maybe_row.map(|row| row.get("refresh_token_hash")))
+    }
+
+    /// Revoke a persisted refresh-token session.
+    async fn revoke_refresh_session(&self, session_id: Uuid) -> Result<(), DbError> {
+        sqlx::query("UPDATE auth.sessions SET revoked = TRUE WHERE id = $1")
+            .bind(session_id)
+            .execute(&self.pool)
+            .await?;
+
+        Ok(())
     }
 
     /// Update mutable profile fields: `display_name`, `bio`, and `avatar_url`.

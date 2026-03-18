@@ -13,6 +13,7 @@ _$ActivityDefinitionImpl _$$ActivityDefinitionImplFromJson(
       version: (json['version'] as num).toInt(),
       authorId: json['author_id'] as String,
       sportId: json['sport_id'] as String,
+      routeId: json['route_id'] as String?,
       name: json['name'] as String,
       description: json['description'] as String?,
       activityType: json['activity_type'] as String,
@@ -30,6 +31,7 @@ Map<String, dynamic> _$$ActivityDefinitionImplToJson(
       'version': instance.version,
       'author_id': instance.authorId,
       'sport_id': instance.sportId,
+      'route_id': instance.routeId,
       'name': instance.name,
       'description': instance.description,
       'activity_type': instance.activityType,
@@ -69,10 +71,18 @@ _$CreateActivityRequestImpl _$$CreateActivityRequestImplFromJson(
     _$CreateActivityRequestImpl(
       name: json['name'] as String,
       sportId: json['sport_id'] as String,
+      routeId: json['route_id'] as String?,
       description: json['description'] as String?,
       activityType: json['activity_type'] as String,
       openness: json['openness'] as String,
       locality: json['locality'] as String,
+      timeConstraint: json['time_constraint'] as Map<String, dynamic>?,
+      roles: (json['roles'] as List<dynamic>?)
+          ?.map((e) => e as Map<String, dynamic>)
+          .toList(),
+      scoring: json['scoring'] as Map<String, dynamic>?,
+      additionalSettings: json['additional_settings'] as Map<String, dynamic>?,
+      parentId: json['parent_id'] as String?,
     );
 
 Map<String, dynamic> _$$CreateActivityRequestImplToJson(
@@ -80,10 +90,16 @@ Map<String, dynamic> _$$CreateActivityRequestImplToJson(
     <String, dynamic>{
       'name': instance.name,
       'sport_id': instance.sportId,
+      'route_id': instance.routeId,
       'description': instance.description,
       'activity_type': instance.activityType,
       'openness': instance.openness,
       'locality': instance.locality,
+      'time_constraint': instance.timeConstraint,
+      'roles': instance.roles,
+      'scoring': instance.scoring,
+      'additional_settings': instance.additionalSettings,
+      'parent_id': instance.parentId,
     };
 
 _$ActivityFilterImpl _$$ActivityFilterImplFromJson(Map<String, dynamic> json) =>

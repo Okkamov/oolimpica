@@ -11,6 +11,9 @@ class OolimpicaMap extends StatelessWidget {
     this.center,
     this.zoom = 13.0,
     this.routePoints,
+    this.routeColor = AppColors.primary,
+    this.highlightedRoutePoints,
+    this.highlightedRouteColor = AppColors.secondary,
     this.pois,
     this.userPosition,
     this.showZoomControls = true,
@@ -27,6 +30,15 @@ class OolimpicaMap extends StatelessWidget {
 
   /// Optional polyline to draw for a route.
   final List<LatLng>? routePoints;
+
+  /// Color for the main route polyline.
+  final Color routeColor;
+
+  /// Optional highlighted subsection drawn above the main route.
+  final List<LatLng>? highlightedRoutePoints;
+
+  /// Color for the highlighted route subsection.
+  final Color highlightedRouteColor;
 
   /// Optional POI markers.
   final List<PointOfInterest>? pois;
@@ -72,7 +84,18 @@ class OolimpicaMap extends StatelessWidget {
               Polyline(
                 points: routePoints!,
                 strokeWidth: 4.0,
-                color: AppColors.primary,
+                color: routeColor,
+              ),
+            ],
+          ),
+
+        if (highlightedRoutePoints != null && highlightedRoutePoints!.isNotEmpty)
+          PolylineLayer(
+            polylines: [
+              Polyline(
+                points: highlightedRoutePoints!,
+                strokeWidth: 6.0,
+                color: highlightedRouteColor,
               ),
             ],
           ),

@@ -83,7 +83,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── Frontend (Nuxt 3) ─────────────────────────────────────────────
+  # ── Frontend (Nuxt 4) ─────────────────────────────────────────────
   frontend-web:
     build:
       context: ../../frontend/web

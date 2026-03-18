@@ -7,11 +7,15 @@ import 'package:oolimpica/features/activities/data/models/activity_models.dart';
 
 class MockDio extends Mock implements Dio {}
 
-Map<String, dynamic> _sampleDefinitionJson({String id = 'act-1'}) => {
+Map<String, dynamic> _sampleDefinitionJson({
+  String id = 'act-1',
+  String? routeId,
+}) => {
       'id': id,
       'version': 1,
       'author_id': 'user-1',
       'sport_id': 'running',
+      'route_id': routeId,
       'name': '5K Run',
       'description': 'Morning run',
       'activity_type': 'individual',
@@ -107,6 +111,23 @@ void main() {
       final result = await api.getActivity('act-1');
       expect(result.id, 'act-1');
       expect(result.name, '5K Run');
+    });
+
+    test('parses attached route id', () async {
+      when(
+        () => mockDio.get<Map<String, dynamic>>('/activities/act-1'),
+      ).thenAnswer(
+        (_) async => Response(
+          data: _sampleDefinitionJson(
+            routeId: '550e8400-e29b-41d4-a716-446655440000',
+          ),
+          statusCode: 200,
+          requestOptions: RequestOptions(path: '/activities/act-1'),
+        ),
+      );
+
+      final result = await api.getActivity('act-1');
+      expect(result.routeId, '550e8400-e29b-41d4-a716-446655440000');
     });
 
     test('throws ApiException on 404', () async {

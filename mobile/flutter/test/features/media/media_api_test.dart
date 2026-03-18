@@ -24,22 +24,21 @@ void main() {
     test('initiateUpload returns MediaAsset on success', () async {
       when(
         () => mockDio.post<Map<String, dynamic>>(
-          '/media/initiate',
+          '/media/upload',
           data: any(named: 'data'),
         ),
       ).thenAnswer(
         (_) async => Response(
           data: {
             'id': 'm1',
-            'filename': 'photo.jpg',
-            'content_type': 'image/jpeg',
-            'url': 'https://cdn.example.com/photo.jpg',
-            'thumbnail_url': null,
+            'original_filename': 'photo.jpg',
+            'mime_type': 'image/jpeg',
+            'cdn_url': 'https://cdn.example.com/photo.jpg',
             'size_bytes': 1024,
             'created_at': '2026-01-15T10:00:00Z',
           },
           statusCode: 200,
-          requestOptions: RequestOptions(path: '/media/initiate'),
+          requestOptions: RequestOptions(path: '/media/upload'),
         ),
       );
 
@@ -61,10 +60,9 @@ void main() {
         (_) async => Response(
           data: {
             'id': 'm1',
-            'filename': 'photo.jpg',
-            'content_type': 'image/jpeg',
-            'url': 'https://cdn.example.com/photo.jpg',
-            'thumbnail_url': null,
+            'original_filename': 'photo.jpg',
+            'mime_type': 'image/jpeg',
+            'cdn_url': 'https://cdn.example.com/photo.jpg',
             'size_bytes': 1024,
             'created_at': '2026-01-15T10:00:00Z',
           },
@@ -88,10 +86,9 @@ void main() {
           data: [
             {
               'id': 'm1',
-              'filename': 'a.jpg',
-              'content_type': 'image/jpeg',
-              'url': 'https://cdn.example.com/a.jpg',
-              'thumbnail_url': null,
+              'original_filename': 'a.jpg',
+              'mime_type': 'image/jpeg',
+              'cdn_url': 'https://cdn.example.com/a.jpg',
               'size_bytes': 512,
               'created_at': '2026-01-15T10:00:00Z',
             },
@@ -109,7 +106,7 @@ void main() {
     test('initiateUpload throws ApiException on error', () async {
       when(
         () => mockDio.post<Map<String, dynamic>>(
-          '/media/initiate',
+          '/media/upload',
           data: any(named: 'data'),
         ),
       ).thenThrow(
@@ -117,9 +114,9 @@ void main() {
           response: Response(
             data: {'error': 'File too large'},
             statusCode: 413,
-            requestOptions: RequestOptions(path: '/media/initiate'),
+            requestOptions: RequestOptions(path: '/media/upload'),
           ),
-          requestOptions: RequestOptions(path: '/media/initiate'),
+          requestOptions: RequestOptions(path: '/media/upload'),
         ),
       );
 

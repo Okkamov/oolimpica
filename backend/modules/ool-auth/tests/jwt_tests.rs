@@ -86,7 +86,7 @@ fn test_refresh_token_has_jti() {
     let config = test_config();
     let user_id = UserId::new();
 
-    let (token, jti) = encode_refresh_token(user_id, &config).unwrap();
+    let (token, jti, _exp) = encode_refresh_token(user_id, &config).unwrap();
     let claims = decode_token(&token, &config).unwrap();
 
     assert_eq!(claims.jti, jti.to_string());

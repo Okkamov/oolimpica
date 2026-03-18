@@ -7,7 +7,7 @@ use axum::http::request::Parts;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
-use ool_auth::jwt::{Claims, decode_token};
+use ool_auth::jwt::decode_token;
 use ool_domain::user::UserId;
 
 use crate::state::SharedState;
@@ -22,8 +22,6 @@ use crate::state::SharedState;
 pub struct AuthUser {
     /// The authenticated user's ID.
     pub user_id: UserId,
-    /// The decoded JWT claims.
-    pub claims: Claims,
 }
 
 /// Error response when authentication fails.
@@ -85,7 +83,6 @@ impl FromRequestParts<SharedState> for AuthUser {
 
             Ok(AuthUser {
                 user_id: UserId(user_id),
-                claims,
             })
         }
     }

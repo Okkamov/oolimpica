@@ -87,7 +87,7 @@ pub fn encode_access_token(
 pub fn encode_refresh_token(
     user_id: UserId,
     config: &JwtConfig,
-) -> Result<(String, Uuid), AuthError> {
+) -> Result<(String, Uuid, i64), AuthError> {
     let now = Utc::now();
     let exp = now + Duration::seconds(config.refresh_ttl_secs);
     let jti = Uuid::now_v7();
@@ -108,7 +108,7 @@ pub fn encode_refresh_token(
     )
     .map_err(|_| AuthError::TokenInvalid)?;
 
-    Ok((token, jti))
+    Ok((token, jti, exp.timestamp()))
 }
 
 /// Decode and validate a JWT token, returning its claims.

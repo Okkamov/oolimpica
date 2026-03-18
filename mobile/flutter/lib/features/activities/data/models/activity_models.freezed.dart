@@ -26,6 +26,8 @@ mixin _$ActivityDefinition {
   String get authorId => throw _privateConstructorUsedError;
   @JsonKey(name: 'sport_id')
   String get sportId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'route_id')
+  String? get routeId => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   @JsonKey(name: 'activity_type')
@@ -59,6 +61,7 @@ abstract class $ActivityDefinitionCopyWith<$Res> {
       int version,
       @JsonKey(name: 'author_id') String authorId,
       @JsonKey(name: 'sport_id') String sportId,
+      @JsonKey(name: 'route_id') String? routeId,
       String name,
       String? description,
       @JsonKey(name: 'activity_type') String activityType,
@@ -88,6 +91,7 @@ class _$ActivityDefinitionCopyWithImpl<$Res, $Val extends ActivityDefinition>
     Object? version = null,
     Object? authorId = null,
     Object? sportId = null,
+    Object? routeId = freezed,
     Object? name = null,
     Object? description = freezed,
     Object? activityType = null,
@@ -114,6 +118,10 @@ class _$ActivityDefinitionCopyWithImpl<$Res, $Val extends ActivityDefinition>
           ? _value.sportId
           : sportId // ignore: cast_nullable_to_non_nullable
               as String,
+      routeId: freezed == routeId
+          ? _value.routeId
+          : routeId // ignore: cast_nullable_to_non_nullable
+              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -163,6 +171,7 @@ abstract class _$$ActivityDefinitionImplCopyWith<$Res>
       int version,
       @JsonKey(name: 'author_id') String authorId,
       @JsonKey(name: 'sport_id') String sportId,
+      @JsonKey(name: 'route_id') String? routeId,
       String name,
       String? description,
       @JsonKey(name: 'activity_type') String activityType,
@@ -190,6 +199,7 @@ class __$$ActivityDefinitionImplCopyWithImpl<$Res>
     Object? version = null,
     Object? authorId = null,
     Object? sportId = null,
+    Object? routeId = freezed,
     Object? name = null,
     Object? description = freezed,
     Object? activityType = null,
@@ -216,6 +226,10 @@ class __$$ActivityDefinitionImplCopyWithImpl<$Res>
           ? _value.sportId
           : sportId // ignore: cast_nullable_to_non_nullable
               as String,
+      routeId: freezed == routeId
+          ? _value.routeId
+          : routeId // ignore: cast_nullable_to_non_nullable
+              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -260,6 +274,7 @@ class _$ActivityDefinitionImpl implements _ActivityDefinition {
       required this.version,
       @JsonKey(name: 'author_id') required this.authorId,
       @JsonKey(name: 'sport_id') required this.sportId,
+      @JsonKey(name: 'route_id') this.routeId,
       required this.name,
       this.description,
       @JsonKey(name: 'activity_type') required this.activityType,
@@ -283,6 +298,9 @@ class _$ActivityDefinitionImpl implements _ActivityDefinition {
   @JsonKey(name: 'sport_id')
   final String sportId;
   @override
+  @JsonKey(name: 'route_id')
+  final String? routeId;
+  @override
   final String name;
   @override
   final String? description;
@@ -304,7 +322,7 @@ class _$ActivityDefinitionImpl implements _ActivityDefinition {
 
   @override
   String toString() {
-    return 'ActivityDefinition(id: $id, version: $version, authorId: $authorId, sportId: $sportId, name: $name, description: $description, activityType: $activityType, openness: $openness, locality: $locality, state: $state, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ActivityDefinition(id: $id, version: $version, authorId: $authorId, sportId: $sportId, routeId: $routeId, name: $name, description: $description, activityType: $activityType, openness: $openness, locality: $locality, state: $state, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -317,6 +335,7 @@ class _$ActivityDefinitionImpl implements _ActivityDefinition {
             (identical(other.authorId, authorId) ||
                 other.authorId == authorId) &&
             (identical(other.sportId, sportId) || other.sportId == sportId) &&
+            (identical(other.routeId, routeId) || other.routeId == routeId) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
                 other.description == description) &&
@@ -341,6 +360,7 @@ class _$ActivityDefinitionImpl implements _ActivityDefinition {
       version,
       authorId,
       sportId,
+      routeId,
       name,
       description,
       activityType,
@@ -373,6 +393,7 @@ abstract class _ActivityDefinition implements ActivityDefinition {
           required final int version,
           @JsonKey(name: 'author_id') required final String authorId,
           @JsonKey(name: 'sport_id') required final String sportId,
+          @JsonKey(name: 'route_id') final String? routeId,
           required final String name,
           final String? description,
           @JsonKey(name: 'activity_type') required final String activityType,
@@ -396,6 +417,9 @@ abstract class _ActivityDefinition implements ActivityDefinition {
   @override
   @JsonKey(name: 'sport_id')
   String get sportId;
+  @override
+  @JsonKey(name: 'route_id')
+  String? get routeId;
   @override
   String get name;
   @override
@@ -730,11 +754,23 @@ mixin _$CreateActivityRequest {
   String get name => throw _privateConstructorUsedError;
   @JsonKey(name: 'sport_id')
   String get sportId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'route_id')
+  String? get routeId => throw _privateConstructorUsedError;
   String? get description => throw _privateConstructorUsedError;
   @JsonKey(name: 'activity_type')
   String get activityType => throw _privateConstructorUsedError;
   String get openness => throw _privateConstructorUsedError;
   String get locality => throw _privateConstructorUsedError;
+  @JsonKey(name: 'time_constraint')
+  Map<String, dynamic>? get timeConstraint =>
+      throw _privateConstructorUsedError;
+  List<Map<String, dynamic>>? get roles => throw _privateConstructorUsedError;
+  Map<String, dynamic>? get scoring => throw _privateConstructorUsedError;
+  @JsonKey(name: 'additional_settings')
+  Map<String, dynamic>? get additionalSettings =>
+      throw _privateConstructorUsedError;
+  @JsonKey(name: 'parent_id')
+  String? get parentId => throw _privateConstructorUsedError;
 
   /// Serializes this CreateActivityRequest to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -755,10 +791,17 @@ abstract class $CreateActivityRequestCopyWith<$Res> {
   $Res call(
       {String name,
       @JsonKey(name: 'sport_id') String sportId,
+      @JsonKey(name: 'route_id') String? routeId,
       String? description,
       @JsonKey(name: 'activity_type') String activityType,
       String openness,
-      String locality});
+      String locality,
+      @JsonKey(name: 'time_constraint') Map<String, dynamic>? timeConstraint,
+      List<Map<String, dynamic>>? roles,
+      Map<String, dynamic>? scoring,
+      @JsonKey(name: 'additional_settings')
+      Map<String, dynamic>? additionalSettings,
+      @JsonKey(name: 'parent_id') String? parentId});
 }
 
 /// @nodoc
@@ -779,10 +822,16 @@ class _$CreateActivityRequestCopyWithImpl<$Res,
   $Res call({
     Object? name = null,
     Object? sportId = null,
+    Object? routeId = freezed,
     Object? description = freezed,
     Object? activityType = null,
     Object? openness = null,
     Object? locality = null,
+    Object? timeConstraint = freezed,
+    Object? roles = freezed,
+    Object? scoring = freezed,
+    Object? additionalSettings = freezed,
+    Object? parentId = freezed,
   }) {
     return _then(_value.copyWith(
       name: null == name
@@ -793,6 +842,10 @@ class _$CreateActivityRequestCopyWithImpl<$Res,
           ? _value.sportId
           : sportId // ignore: cast_nullable_to_non_nullable
               as String,
+      routeId: freezed == routeId
+          ? _value.routeId
+          : routeId // ignore: cast_nullable_to_non_nullable
+              as String?,
       description: freezed == description
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
@@ -809,6 +862,26 @@ class _$CreateActivityRequestCopyWithImpl<$Res,
           ? _value.locality
           : locality // ignore: cast_nullable_to_non_nullable
               as String,
+      timeConstraint: freezed == timeConstraint
+          ? _value.timeConstraint
+          : timeConstraint // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      roles: freezed == roles
+          ? _value.roles
+          : roles // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, dynamic>>?,
+      scoring: freezed == scoring
+          ? _value.scoring
+          : scoring // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      additionalSettings: freezed == additionalSettings
+          ? _value.additionalSettings
+          : additionalSettings // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      parentId: freezed == parentId
+          ? _value.parentId
+          : parentId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -825,10 +898,17 @@ abstract class _$$CreateActivityRequestImplCopyWith<$Res>
   $Res call(
       {String name,
       @JsonKey(name: 'sport_id') String sportId,
+      @JsonKey(name: 'route_id') String? routeId,
       String? description,
       @JsonKey(name: 'activity_type') String activityType,
       String openness,
-      String locality});
+      String locality,
+      @JsonKey(name: 'time_constraint') Map<String, dynamic>? timeConstraint,
+      List<Map<String, dynamic>>? roles,
+      Map<String, dynamic>? scoring,
+      @JsonKey(name: 'additional_settings')
+      Map<String, dynamic>? additionalSettings,
+      @JsonKey(name: 'parent_id') String? parentId});
 }
 
 /// @nodoc
@@ -847,10 +927,16 @@ class __$$CreateActivityRequestImplCopyWithImpl<$Res>
   $Res call({
     Object? name = null,
     Object? sportId = null,
+    Object? routeId = freezed,
     Object? description = freezed,
     Object? activityType = null,
     Object? openness = null,
     Object? locality = null,
+    Object? timeConstraint = freezed,
+    Object? roles = freezed,
+    Object? scoring = freezed,
+    Object? additionalSettings = freezed,
+    Object? parentId = freezed,
   }) {
     return _then(_$CreateActivityRequestImpl(
       name: null == name
@@ -861,6 +947,10 @@ class __$$CreateActivityRequestImplCopyWithImpl<$Res>
           ? _value.sportId
           : sportId // ignore: cast_nullable_to_non_nullable
               as String,
+      routeId: freezed == routeId
+          ? _value.routeId
+          : routeId // ignore: cast_nullable_to_non_nullable
+              as String?,
       description: freezed == description
           ? _value.description
           : description // ignore: cast_nullable_to_non_nullable
@@ -877,6 +967,26 @@ class __$$CreateActivityRequestImplCopyWithImpl<$Res>
           ? _value.locality
           : locality // ignore: cast_nullable_to_non_nullable
               as String,
+      timeConstraint: freezed == timeConstraint
+          ? _value._timeConstraint
+          : timeConstraint // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      roles: freezed == roles
+          ? _value._roles
+          : roles // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, dynamic>>?,
+      scoring: freezed == scoring
+          ? _value._scoring
+          : scoring // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      additionalSettings: freezed == additionalSettings
+          ? _value._additionalSettings
+          : additionalSettings // ignore: cast_nullable_to_non_nullable
+              as Map<String, dynamic>?,
+      parentId: freezed == parentId
+          ? _value.parentId
+          : parentId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -887,10 +997,22 @@ class _$CreateActivityRequestImpl implements _CreateActivityRequest {
   const _$CreateActivityRequestImpl(
       {required this.name,
       @JsonKey(name: 'sport_id') required this.sportId,
+      @JsonKey(name: 'route_id') this.routeId,
       this.description,
       @JsonKey(name: 'activity_type') required this.activityType,
       required this.openness,
-      required this.locality});
+      required this.locality,
+      @JsonKey(name: 'time_constraint')
+      final Map<String, dynamic>? timeConstraint,
+      final List<Map<String, dynamic>>? roles,
+      final Map<String, dynamic>? scoring,
+      @JsonKey(name: 'additional_settings')
+      final Map<String, dynamic>? additionalSettings,
+      @JsonKey(name: 'parent_id') this.parentId})
+      : _timeConstraint = timeConstraint,
+        _roles = roles,
+        _scoring = scoring,
+        _additionalSettings = additionalSettings;
 
   factory _$CreateActivityRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$CreateActivityRequestImplFromJson(json);
@@ -901,6 +1023,9 @@ class _$CreateActivityRequestImpl implements _CreateActivityRequest {
   @JsonKey(name: 'sport_id')
   final String sportId;
   @override
+  @JsonKey(name: 'route_id')
+  final String? routeId;
+  @override
   final String? description;
   @override
   @JsonKey(name: 'activity_type')
@@ -909,10 +1034,56 @@ class _$CreateActivityRequestImpl implements _CreateActivityRequest {
   final String openness;
   @override
   final String locality;
+  final Map<String, dynamic>? _timeConstraint;
+  @override
+  @JsonKey(name: 'time_constraint')
+  Map<String, dynamic>? get timeConstraint {
+    final value = _timeConstraint;
+    if (value == null) return null;
+    if (_timeConstraint is EqualUnmodifiableMapView) return _timeConstraint;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  final List<Map<String, dynamic>>? _roles;
+  @override
+  List<Map<String, dynamic>>? get roles {
+    final value = _roles;
+    if (value == null) return null;
+    if (_roles is EqualUnmodifiableListView) return _roles;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
+  final Map<String, dynamic>? _scoring;
+  @override
+  Map<String, dynamic>? get scoring {
+    final value = _scoring;
+    if (value == null) return null;
+    if (_scoring is EqualUnmodifiableMapView) return _scoring;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  final Map<String, dynamic>? _additionalSettings;
+  @override
+  @JsonKey(name: 'additional_settings')
+  Map<String, dynamic>? get additionalSettings {
+    final value = _additionalSettings;
+    if (value == null) return null;
+    if (_additionalSettings is EqualUnmodifiableMapView)
+      return _additionalSettings;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(value);
+  }
+
+  @override
+  @JsonKey(name: 'parent_id')
+  final String? parentId;
 
   @override
   String toString() {
-    return 'CreateActivityRequest(name: $name, sportId: $sportId, description: $description, activityType: $activityType, openness: $openness, locality: $locality)';
+    return 'CreateActivityRequest(name: $name, sportId: $sportId, routeId: $routeId, description: $description, activityType: $activityType, openness: $openness, locality: $locality, timeConstraint: $timeConstraint, roles: $roles, scoring: $scoring, additionalSettings: $additionalSettings, parentId: $parentId)';
   }
 
   @override
@@ -922,6 +1093,7 @@ class _$CreateActivityRequestImpl implements _CreateActivityRequest {
             other is _$CreateActivityRequestImpl &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.sportId, sportId) || other.sportId == sportId) &&
+            (identical(other.routeId, routeId) || other.routeId == routeId) &&
             (identical(other.description, description) ||
                 other.description == description) &&
             (identical(other.activityType, activityType) ||
@@ -929,13 +1101,33 @@ class _$CreateActivityRequestImpl implements _CreateActivityRequest {
             (identical(other.openness, openness) ||
                 other.openness == openness) &&
             (identical(other.locality, locality) ||
-                other.locality == locality));
+                other.locality == locality) &&
+            const DeepCollectionEquality()
+                .equals(other._timeConstraint, _timeConstraint) &&
+            const DeepCollectionEquality().equals(other._roles, _roles) &&
+            const DeepCollectionEquality().equals(other._scoring, _scoring) &&
+            const DeepCollectionEquality()
+                .equals(other._additionalSettings, _additionalSettings) &&
+            (identical(other.parentId, parentId) ||
+                other.parentId == parentId));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, name, sportId, description,
-      activityType, openness, locality);
+  int get hashCode => Object.hash(
+      runtimeType,
+      name,
+      sportId,
+      routeId,
+      description,
+      activityType,
+      openness,
+      locality,
+      const DeepCollectionEquality().hash(_timeConstraint),
+      const DeepCollectionEquality().hash(_roles),
+      const DeepCollectionEquality().hash(_scoring),
+      const DeepCollectionEquality().hash(_additionalSettings),
+      parentId);
 
   /// Create a copy of CreateActivityRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -956,12 +1148,21 @@ class _$CreateActivityRequestImpl implements _CreateActivityRequest {
 
 abstract class _CreateActivityRequest implements CreateActivityRequest {
   const factory _CreateActivityRequest(
-      {required final String name,
-      @JsonKey(name: 'sport_id') required final String sportId,
-      final String? description,
-      @JsonKey(name: 'activity_type') required final String activityType,
-      required final String openness,
-      required final String locality}) = _$CreateActivityRequestImpl;
+          {required final String name,
+          @JsonKey(name: 'sport_id') required final String sportId,
+          @JsonKey(name: 'route_id') final String? routeId,
+          final String? description,
+          @JsonKey(name: 'activity_type') required final String activityType,
+          required final String openness,
+          required final String locality,
+          @JsonKey(name: 'time_constraint')
+          final Map<String, dynamic>? timeConstraint,
+          final List<Map<String, dynamic>>? roles,
+          final Map<String, dynamic>? scoring,
+          @JsonKey(name: 'additional_settings')
+          final Map<String, dynamic>? additionalSettings,
+          @JsonKey(name: 'parent_id') final String? parentId}) =
+      _$CreateActivityRequestImpl;
 
   factory _CreateActivityRequest.fromJson(Map<String, dynamic> json) =
       _$CreateActivityRequestImpl.fromJson;
@@ -972,6 +1173,9 @@ abstract class _CreateActivityRequest implements CreateActivityRequest {
   @JsonKey(name: 'sport_id')
   String get sportId;
   @override
+  @JsonKey(name: 'route_id')
+  String? get routeId;
+  @override
   String? get description;
   @override
   @JsonKey(name: 'activity_type')
@@ -980,6 +1184,19 @@ abstract class _CreateActivityRequest implements CreateActivityRequest {
   String get openness;
   @override
   String get locality;
+  @override
+  @JsonKey(name: 'time_constraint')
+  Map<String, dynamic>? get timeConstraint;
+  @override
+  List<Map<String, dynamic>>? get roles;
+  @override
+  Map<String, dynamic>? get scoring;
+  @override
+  @JsonKey(name: 'additional_settings')
+  Map<String, dynamic>? get additionalSettings;
+  @override
+  @JsonKey(name: 'parent_id')
+  String? get parentId;
 
   /// Create a copy of CreateActivityRequest
   /// with the given fields replaced by the non-null parameter values.

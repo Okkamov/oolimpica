@@ -9,13 +9,17 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
+use chrono::Utc;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
 use ool_domain::activity::ActivityInstanceId;
+use ool_domain::scoring::ScoringEvent;
 use ool_scoring::error::ScoringError;
-use ool_scoring::handlers::{LeaderboardEntryDto, LeaderboardResponse, SubmitEventRequest};
+use ool_scoring::handlers::{
+    LeaderboardEntryDto, LeaderboardResponse, ScoreResponse, SubmitEventRequest,
+};
 
 use crate::extractors::AuthUser;
 use crate::state::SharedState;
@@ -50,20 +54,43 @@ pub fn router() -> Router<SharedState> {
 
 // ── Handlers ────────────────────────────────────────────────────────────
 
-/// `POST /scoring/events` — score an event (placeholder).
-///
-/// Accepts the event body but returns HTTP 501 because scoring requires a
-/// `ScoringConfig` from the activity definition, which is not yet wired up.
 async fn score_event(
-    _auth: AuthUser,
-    State(_state): State<SharedState>,
-    Json(_body): Json<SubmitEventRequest>,
-) -> Result<Json<Value>, ApiError> {
-    Err((
-        StatusCode::NOT_IMPLEMENTED,
-        Json(json!({
-            "error": "event scoring is not yet implemented — requires ScoringConfig from activity"
-        })),
+    auth: AuthUser,
+    State(state): State<SharedState>,
+    Json(body): Json<SubmitEventRequest>,
+) -> Result<(StatusCode, Json<ScoreResponse>), ApiError> {
+    let instance = state
+        .activity
+        .get_instance(ActivityInstanceId(body.instance_id))
+        .await
+        .map_err(activity_lookup_error)?;
+    let definition = state
+        .activity
+        .get_definition(instance.definition_id)
+        .await
+        .map_err(activity_lookup_error)?;
+
+    let event = ScoringEvent {
+        event_type: body.event_type,
+        user_id: auth.user_id,
+        timestamp: Utc::now(),
+        data: body.data,
+        source_role: body.source_role,
+    };
+
+    let score = state
+        .scoring
+        .process_event(instance.id, &definition.scoring, &event)
+        .await
+        .map_err(scoring_error)?;
+
+    Ok((
+        StatusCode::CREATED,
+        Json(ScoreResponse {
+            id: score.id,
+            value: score.value,
+            computed_at: score.computed_at,
+        }),
     ))
 }
 
@@ -76,10 +103,24 @@ async fn get_leaderboard(
     Query(q): Query<LeaderboardQuery>,
 ) -> Result<Json<LeaderboardResponse>, ApiError> {
     let limit = q.limit.unwrap_or(100);
+    let instance = state
+        .activity
+        .get_instance(ActivityInstanceId(instance_id))
+        .await
+        .map_err(activity_lookup_error)?;
+    let definition = state
+        .activity
+        .get_definition(instance.definition_id)
+        .await
+        .map_err(activity_lookup_error)?;
 
     let entries = state
         .scoring
-        .get_leaderboard(ActivityInstanceId(instance_id), limit)
+        .get_leaderboard(
+            ActivityInstanceId(instance_id),
+            definition.scoring.rank_order,
+            limit,
+        )
         .await
         .map_err(scoring_error)?;
 
@@ -98,4 +139,17 @@ async fn get_leaderboard(
         instance_id,
         entries: dto_entries,
     }))
+}
+
+fn activity_lookup_error(e: ool_activity::error::ActivityError) -> ApiError {
+    match e {
+        ool_activity::error::ActivityError::DefinitionNotFound(_)
+        | ool_activity::error::ActivityError::InstanceNotFound(_) => {
+            (StatusCode::NOT_FOUND, Json(json!({"error": e.to_string()})))
+        }
+        _ => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"error": e.to_string()})),
+        ),
+    }
 }

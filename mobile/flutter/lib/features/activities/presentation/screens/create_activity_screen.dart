@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oolimpica/features/activities/data/constants/activity_sports.dart';
 import 'package:oolimpica/features/activities/data/models/activity_models.dart';
 import 'package:oolimpica/features/activities/data/repositories/activity_repository.dart';
 
@@ -15,9 +16,10 @@ class CreateActivityScreen extends ConsumerStatefulWidget {
 class _CreateActivityScreenState extends ConsumerState<CreateActivityScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _sportIdController = TextEditingController();
+  final _routeIdController = TextEditingController();
   final _descriptionController = TextEditingController();
 
+  String? _sportId;
   String _activityType = 'individual';
   String _openness = 'open';
   String _locality = 'local';
@@ -26,7 +28,7 @@ class _CreateActivityScreenState extends ConsumerState<CreateActivityScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _sportIdController.dispose();
+    _routeIdController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -40,7 +42,10 @@ class _CreateActivityScreenState extends ConsumerState<CreateActivityScreen> {
       await repo.createActivity(
         CreateActivityRequest(
           name: _nameController.text.trim(),
-          sportId: _sportIdController.text.trim(),
+          sportId: _sportId!,
+          routeId: _routeIdController.text.trim().isEmpty
+              ? null
+              : _routeIdController.text.trim(),
           description: _descriptionController.text.trim().isEmpty
               ? null
               : _descriptionController.text.trim(),
@@ -100,17 +105,47 @@ class _CreateActivityScreenState extends ConsumerState<CreateActivityScreen> {
               const SizedBox(height: 16),
 
               // Sport ID
-              TextFormField(
-                controller: _sportIdController,
+              DropdownButtonFormField<String>(
+                value: _sportId,
                 decoration: const InputDecoration(
-                  labelText: 'Sport ID',
-                  hintText: 'e.g. running',
+                  labelText: 'Sport',
                   prefixIcon: Icon(Icons.sports_outlined),
+                ),
+                items: activitySports
+                    .map(
+                      (sport) => DropdownMenuItem<String>(
+                        value: sport.id,
+                        child: Text(sport.name),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) => setState(() => _sportId = value),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Sport is required';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // Route ID
+              TextFormField(
+                controller: _routeIdController,
+                decoration: const InputDecoration(
+                  labelText: 'Route ID (optional)',
+                  hintText: 'Attach an existing saved route',
+                  prefixIcon: Icon(Icons.route_outlined),
                 ),
                 textInputAction: TextInputAction.next,
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return 'Sport ID is required';
+                  final value = v?.trim() ?? '';
+                  if (value.isEmpty) return null;
+                  final uuidPattern = RegExp(
+                    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+                  );
+                  if (!uuidPattern.hasMatch(value)) {
+                    return 'Enter a valid route UUID';
                   }
                   return null;
                 },
@@ -157,8 +192,8 @@ class _CreateActivityScreenState extends ConsumerState<CreateActivityScreen> {
                     label: Text('Open'),
                   ),
                   ButtonSegment(
-                    value: 'invite_only',
-                    label: Text('Invite Only'),
+                    value: 'limited',
+                    label: Text('Limited'),
                   ),
                   ButtonSegment(
                     value: 'closed',
@@ -183,10 +218,6 @@ class _CreateActivityScreenState extends ConsumerState<CreateActivityScreen> {
                   ButtonSegment(
                     value: 'local',
                     label: Text('Local'),
-                  ),
-                  ButtonSegment(
-                    value: 'regional',
-                    label: Text('Regional'),
                   ),
                   ButtonSegment(
                     value: 'global',

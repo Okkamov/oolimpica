@@ -6,7 +6,7 @@
 
 use chrono::Utc;
 use ool_db::ScoreRepository;
-use ool_domain::activity::{ActivityInstanceId, ScoringConfig};
+use ool_domain::activity::{ActivityInstanceId, RankOrder, ScoringConfig};
 use ool_domain::scoring::{LeaderboardEntry, Score, ScoringEvent};
 use uuid::Uuid;
 
@@ -40,6 +40,10 @@ impl<R: ScoreRepository> ScoringService<R> {
         config: &ScoringConfig,
         event: &ScoringEvent,
     ) -> Result<Score, ScoringError> {
+        if config.parameters.is_empty() {
+            return Err(ScoringError::NoParameters);
+        }
+
         let engine = ScoringEngine::new(config.clone());
         let value = engine.compute_score(std::slice::from_ref(event));
 
@@ -68,9 +72,13 @@ impl<R: ScoreRepository> ScoringService<R> {
     pub async fn get_leaderboard(
         &self,
         instance_id: ActivityInstanceId,
+        rank_order: RankOrder,
         limit: u32,
     ) -> Result<Vec<LeaderboardEntry>, ScoringError> {
-        let entries = self.repo.get_leaderboard(instance_id, limit).await?;
+        let entries = self
+            .repo
+            .get_leaderboard(instance_id, rank_order, limit)
+            .await?;
         Ok(entries)
     }
 }

@@ -13,6 +13,10 @@ pub enum AuthError {
     #[error("email already exists")]
     EmailAlreadyExists,
 
+    /// The requested user profile does not exist.
+    #[error("user not found")]
+    UserNotFound,
+
     /// The user's email has not been verified yet.
     #[error("email not verified")]
     EmailNotVerified,

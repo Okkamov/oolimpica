@@ -1,5 +1,9 @@
 export default defineNuxtConfig({
   devtools: { enabled: true },
+  srcDir: ".",
+  dir: {
+    app: "app"
+  },
   modules: ["@pinia/nuxt"],
   runtimeConfig: {
     public: {

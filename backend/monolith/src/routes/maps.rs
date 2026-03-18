@@ -10,6 +10,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+use ool_db::DbError;
 use ool_domain::activity::ActivityId;
 use ool_maps::error::MapsError;
 use ool_maps::geo::haversine_distance;
@@ -39,6 +40,11 @@ fn maps_error(e: MapsError) -> ApiError {
             (StatusCode::NOT_FOUND, e.to_string())
         }
         MapsError::InvalidGeometry(_) => (StatusCode::BAD_REQUEST, e.to_string()),
+        MapsError::Database(DbError::NotFound(_)) => (StatusCode::NOT_FOUND, e.to_string()),
+        MapsError::Database(DbError::CheckViolation(_))
+        | MapsError::Database(DbError::ForeignKeyViolation(_)) => {
+            (StatusCode::BAD_REQUEST, e.to_string())
+        }
         _ => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
     };
     (status, Json(json!({"error": msg})))

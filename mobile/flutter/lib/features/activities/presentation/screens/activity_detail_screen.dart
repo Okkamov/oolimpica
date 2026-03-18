@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:oolimpica/core/theme/app_colors.dart';
 import 'package:oolimpica/features/activities/data/models/activity_models.dart';
 import 'package:oolimpica/features/activities/data/repositories/activity_repository.dart';
+import 'package:oolimpica/features/maps/presentation/screens/route_display_screen.dart';
 import 'package:shimmer/shimmer.dart';
 
 class ActivityDetailScreen extends ConsumerWidget {
@@ -164,6 +165,16 @@ class _ActivityDetailBody extends ConsumerWidget {
             label: 'Updated',
             value: _tryFormatDate(activity.updatedAt, dateFormat),
           ),
+          if (activity.routeId != null && activity.routeId!.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(
+              'Route',
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            _RouteCard(routeId: activity.routeId!),
+          ],
           const SizedBox(height: 28),
 
           // Action buttons
@@ -381,6 +392,64 @@ class _MetaRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RouteCard extends StatelessWidget {
+  const _RouteCard({required this.routeId});
+
+  final String routeId;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.route_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Competition course attached',
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              routeId,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondaryLight),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => RouteDisplayScreen(routeId: routeId),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.map_outlined),
+                label: const Text('View Route on Map'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -18,7 +18,7 @@ use ool_activity::handlers::{
     ActivityDefinitionResponse, ActivityInstanceResponse, CreateDefinitionRequest,
     CreateInstanceRequest, ListDefinitionsQuery, TransitionInstanceRequest,
 };
-use ool_db::ActivityFilter;
+use ool_db::{ActivityFilter, DbError};
 use ool_domain::activity::{ActivityId, ActivityInstanceId, NewActivityDefinition};
 
 use crate::extractors::AuthUser;
@@ -50,6 +50,12 @@ fn activity_error(e: ActivityError) -> ApiError {
         ActivityError::InvalidDefinitionState { .. }
         | ActivityError::InvalidStateTransition { .. }
         | ActivityError::DefinitionNotPublished => bad_request(&e.to_string()),
+        ActivityError::InstanceStateMismatch { .. } => {
+            (StatusCode::CONFLICT, Json(json!({"error": e.to_string()})))
+        }
+        ActivityError::Database(DbError::NotFound(_)) => not_found(&e.to_string()),
+        ActivityError::Database(DbError::CheckViolation(_))
+        | ActivityError::Database(DbError::ForeignKeyViolation(_)) => bad_request(&e.to_string()),
         _ => internal_error(e),
     }
 }
@@ -77,9 +83,10 @@ async fn create_definition(
     State(state): State<SharedState>,
     auth: AuthUser,
     Json(body): Json<CreateDefinitionRequest>,
-) -> Result<Json<ActivityDefinitionResponse>, ApiError> {
+) -> Result<(StatusCode, Json<ActivityDefinitionResponse>), ApiError> {
     let new_def = NewActivityDefinition {
         sport_id: body.sport_id,
+        route_id: body.route_id,
         name: body.name,
         description: body.description,
         activity_type: body.activity_type,
@@ -99,20 +106,7 @@ async fn create_definition(
         .await
         .map_err(activity_error)?;
 
-    Ok(Json(ActivityDefinitionResponse {
-        id: def.id,
-        version: def.version,
-        author_id: def.author_id.to_string(),
-        sport_id: def.sport_id,
-        name: def.name,
-        description: def.description,
-        activity_type: def.activity_type,
-        openness: def.openness,
-        locality: def.locality,
-        state: def.state,
-        created_at: def.created_at.to_rfc3339(),
-        updated_at: def.updated_at.to_rfc3339(),
-    }))
+    Ok((StatusCode::CREATED, Json(definition_response(def))))
 }
 
 /// `GET /activities` — list activity definitions with optional filters.
@@ -146,6 +140,7 @@ async fn list_definitions(
             version: def.version,
             author_id: def.author_id.to_string(),
             sport_id: def.sport_id,
+            route_id: def.route_id,
             name: def.name,
             description: def.description,
             activity_type: def.activity_type,
@@ -179,6 +174,7 @@ async fn get_definition(
         version: def.version,
         author_id: def.author_id.to_string(),
         sport_id: def.sport_id,
+        route_id: def.route_id,
         name: def.name,
         description: def.description,
         activity_type: def.activity_type,
@@ -199,14 +195,14 @@ async fn publish_definition(
     State(state): State<SharedState>,
     _auth: AuthUser,
     Path(activity_id): Path<Uuid>,
-) -> Result<Json<Value>, ApiError> {
-    state
+) -> Result<Json<ActivityDefinitionResponse>, ApiError> {
+    let definition = state
         .activity
         .publish_definition(ActivityId(activity_id))
         .await
         .map_err(activity_error)?;
 
-    Ok(Json(json!({"status": "published"})))
+    Ok(Json(definition_response(definition)))
 }
 
 /// `POST /activities/{activity_id}/deprecate` — deprecate a published definition.
@@ -217,14 +213,14 @@ async fn deprecate_definition(
     State(state): State<SharedState>,
     _auth: AuthUser,
     Path(activity_id): Path<Uuid>,
-) -> Result<Json<Value>, ApiError> {
-    state
+) -> Result<Json<ActivityDefinitionResponse>, ApiError> {
+    let definition = state
         .activity
         .deprecate_definition(ActivityId(activity_id))
         .await
         .map_err(activity_error)?;
 
-    Ok(Json(json!({"status": "deprecated"})))
+    Ok(Json(definition_response(definition)))
 }
 
 /// `POST /activities/{activity_id}/instances` — create a new activity instance.
@@ -235,23 +231,21 @@ async fn create_instance(
     State(state): State<SharedState>,
     _auth: AuthUser,
     Path(activity_id): Path<Uuid>,
-    Json(_body): Json<CreateInstanceRequest>,
-) -> Result<Json<ActivityInstanceResponse>, ApiError> {
+    body: Option<Json<CreateInstanceRequest>>,
+) -> Result<(StatusCode, Json<ActivityInstanceResponse>), ApiError> {
+    if let Some(Json(body)) = body
+        && body.definition_id != ActivityId(activity_id)
+    {
+        return Err(bad_request("definition_id does not match path activity_id"));
+    }
+
     let instance = state
         .activity
         .create_instance(ActivityId(activity_id))
         .await
         .map_err(activity_error)?;
 
-    Ok(Json(ActivityInstanceResponse {
-        id: instance.id,
-        definition_id: instance.definition_id,
-        state: instance.state,
-        started_at: instance.started_at.map(|t| t.to_rfc3339()),
-        completed_at: instance.completed_at.map(|t| t.to_rfc3339()),
-        created_at: instance.created_at.to_rfc3339(),
-        updated_at: instance.updated_at.to_rfc3339(),
-    }))
+    Ok((StatusCode::CREATED, Json(instance_response(instance))))
 }
 
 /// `POST /activities/{activity_id}/instances/{instance_id}/transition` — transition instance state.
@@ -262,12 +256,13 @@ async fn create_instance(
 async fn transition_instance(
     State(state): State<SharedState>,
     _auth: AuthUser,
-    Path((_activity_id, instance_id)): Path<(Uuid, Uuid)>,
+    Path((activity_id, instance_id)): Path<(Uuid, Uuid)>,
     Json(body): Json<TransitionInstanceRequest>,
-) -> Result<Json<Value>, ApiError> {
-    let new_state = state
+) -> Result<Json<ActivityInstanceResponse>, ApiError> {
+    let instance = state
         .activity
         .transition_instance(
+            ActivityId(activity_id),
             ActivityInstanceId(instance_id),
             body.current_state,
             body.target_state,
@@ -275,5 +270,37 @@ async fn transition_instance(
         .await
         .map_err(activity_error)?;
 
-    Ok(Json(json!({"new_state": new_state})))
+    Ok(Json(instance_response(instance)))
+}
+
+fn definition_response(
+    def: ool_domain::activity::ActivityDefinition,
+) -> ActivityDefinitionResponse {
+    ActivityDefinitionResponse {
+        id: def.id,
+        version: def.version,
+        author_id: def.author_id.to_string(),
+        sport_id: def.sport_id,
+        route_id: def.route_id,
+        name: def.name,
+        description: def.description,
+        activity_type: def.activity_type,
+        openness: def.openness,
+        locality: def.locality,
+        state: def.state,
+        created_at: def.created_at.to_rfc3339(),
+        updated_at: def.updated_at.to_rfc3339(),
+    }
+}
+
+fn instance_response(instance: ool_domain::activity::ActivityInstance) -> ActivityInstanceResponse {
+    ActivityInstanceResponse {
+        id: instance.id,
+        definition_id: instance.definition_id,
+        state: instance.state,
+        started_at: instance.started_at.map(|t| t.to_rfc3339()),
+        completed_at: instance.completed_at.map(|t| t.to_rfc3339()),
+        created_at: instance.created_at.to_rfc3339(),
+        updated_at: instance.updated_at.to_rfc3339(),
+    }
 }

@@ -10,6 +10,8 @@ use uuid::Uuid;
 /// Request body for submitting a scoring event.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SubmitEventRequest {
+    /// Activity instance this event belongs to.
+    pub instance_id: Uuid,
     /// The type of scoring event (e.g., "lap_completed", "checkpoint").
     pub event_type: String,
     /// Arbitrary event payload containing parameter values.

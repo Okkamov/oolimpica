@@ -5,9 +5,10 @@
 
 use ool_domain::activity::{
     ActivityDefinitionState, ActivityId, ActivityInstanceId, ActivityState, ActivityType, Locality,
-    Openness, RoleDefinition, ScoringConfig, SportId, TimeConstraint,
+    Openness, RankOrder, RoleDefinition, ScoringConfig, SportId, TimeConstraint,
 };
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 // ── Definition endpoints ─────────────────────────────────────────────
 
@@ -16,9 +17,13 @@ use serde::{Deserialize, Serialize};
 pub struct CreateDefinitionRequest {
     /// Sport this activity belongs to.
     pub sport_id: SportId,
+    /// Optional saved course route to attach to this activity.
+    #[serde(default)]
+    pub route_id: Option<Uuid>,
     /// Human-readable name.
     pub name: String,
     /// Free-text description.
+    #[serde(default)]
     pub description: String,
     /// Individual or Group.
     pub activity_type: ActivityType,
@@ -27,15 +32,37 @@ pub struct CreateDefinitionRequest {
     /// Geographic scope.
     pub locality: Locality,
     /// Time constraints for the activity.
+    #[serde(default = "default_time_constraint")]
     pub time_constraint: TimeConstraint,
     /// Roles available to participants.
+    #[serde(default)]
     pub roles: Vec<RoleDefinition>,
     /// Scoring configuration.
+    #[serde(default = "default_scoring_config")]
     pub scoring: ScoringConfig,
     /// Additional free-form settings.
+    #[serde(default = "default_additional_settings")]
     pub additional_settings: serde_json::Value,
     /// Optional parent definition for versioning lineage.
+    #[serde(default)]
     pub parent_id: Option<ActivityId>,
+}
+
+fn default_time_constraint() -> TimeConstraint {
+    TimeConstraint::Unbounded
+}
+
+fn default_scoring_config() -> ScoringConfig {
+    ScoringConfig {
+        parameters: Vec::new(),
+        formula: None,
+        dsl_code: None,
+        rank_order: RankOrder::Asc,
+    }
+}
+
+fn default_additional_settings() -> serde_json::Value {
+    serde_json::json!({})
 }
 
 /// Response body for a single activity definition.
@@ -49,6 +76,8 @@ pub struct ActivityDefinitionResponse {
     pub author_id: String,
     /// Sport ID.
     pub sport_id: SportId,
+    /// Optional saved course route attached to the activity.
+    pub route_id: Option<Uuid>,
     /// Human-readable name.
     pub name: String,
     /// Description.

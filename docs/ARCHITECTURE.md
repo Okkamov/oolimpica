@@ -1186,7 +1186,7 @@ Client                              Server
 | Passwords | Argon2id with per-user salt |
 | TOTP | RFC 6238, backup codes, rate-limited verification attempts |
 | Content | CSP headers, XSS sanitization, SSRF protection on media uploads |
-| Dependencies | Automated `cargo audit` + `pip audit` in CI |
+| Dependencies | Pinned Rust (Cargo), Python (uv), and npm dependencies with automated fmt/lint/type/test gates in CI; selected audits (for example `cargo audit`, `npm audit --audit-level=critical`) where practical |
 | **Audit** | **Append-only audit/event log** (`ool-audit`) for all privileged actions, moderation decisions, and security events; tamper-evident; retained for compliance |
 
 ---
@@ -1530,7 +1530,7 @@ The hottest paths in the system:
 
 | Technology | Purpose | Justification |
 |-----------|---------|---------------|
-| **Vue 3** (Nuxt 3) | Web application + PWA | Mature ecosystem, excellent DX, FormKit + Vuetify + vue-maplibre-gl |
+| **Vue 3** (Nuxt 4) | Web application + PWA | Mature ecosystem, excellent DX, improved type safety, and stable SSR/PWA support |
 | **MapLibre GL JS** | Web map rendering | Open-source Mapbox GL fork, vector tiles (via vue-maplibre-gl) |
 | **Flutter** | Mobile (Android + iOS) | Single codebase, native performance, offline support |
 | **flutter_map** | Mobile map rendering | Flutter-native, OSM support |
@@ -1639,7 +1639,7 @@ oolimpica/
 │   └── examples/                # Example custom activities
 │
 ├── frontend/
-│   ├── web/                     # Nuxt 3 web application
+│   ├── web/                     # Nuxt 4 web application
 │   │   ├── package.json
 │   │   ├── nuxt.config.ts
 │   │   ├── app.vue
@@ -1653,7 +1653,7 @@ oolimpica/
 │   │   ├── assets/              # Static assets, SCSS
 │   │   ├── server/              # Nuxt server routes (SSR)
 │   │   └── public/
-│   └── support-ui/              # Technical support dashboard (Nuxt 3)
+│   └── support-ui/              # Technical support dashboard (Nuxt-based)
 │       ├── package.json
 │       └── nuxt.config.ts
 │

@@ -13,6 +13,7 @@ ActivityDefinition _makeDef({
   String openness = 'open',
   String locality = 'local',
   String? description = 'A morning 5K run',
+  String? routeId,
   int version = 1,
 }) =>
     ActivityDefinition(
@@ -20,6 +21,7 @@ ActivityDefinition _makeDef({
       version: version,
       authorId: 'user-1',
       sportId: 'running',
+      routeId: routeId,
       name: name,
       description: description,
       activityType: activityType,
@@ -141,5 +143,20 @@ void main() {
     expect(find.text('group'), findsOneWidget);
     expect(find.text('invite_only'), findsOneWidget);
     expect(find.text('global'), findsOneWidget);
+  });
+
+  testWidgets('shows route card when activity has attached route', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildApp(
+        activity: _makeDef(routeId: '550e8400-e29b-41d4-a716-446655440000'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Route'), findsOneWidget);
+    expect(find.text('Competition course attached'), findsOneWidget);
+    expect(find.text('View Route on Map'), findsOneWidget);
   });
 }

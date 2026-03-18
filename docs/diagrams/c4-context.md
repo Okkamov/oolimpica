@@ -42,9 +42,9 @@ C4Container
     Person(user, "User", "Athlete, Coach, Moderator, or Tech Support")
 
     Container_Boundary(clients, "Client Applications") {
-        Container(web, "Web Application", "Nuxt 3 PWA", "Main user interface with offline support")
+        Container(web, "Web Application", "Nuxt 4 PWA", "Main user interface with offline support")
         Container(mobile, "Mobile App", "Flutter", "Native mobile experience with offline tracking")
-        Container(support_ui, "Support Dashboard", "Nuxt 3", "Technical support and moderation interface")
+        Container(support_ui, "Support Dashboard", "Nuxt-based", "Technical support and moderation interface")
     }
 
     Container_Boundary(edge, "Edge Layer") {

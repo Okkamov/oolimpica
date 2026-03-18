@@ -10,6 +10,7 @@ class ActivityDefinition with _$ActivityDefinition {
     required int version,
     @JsonKey(name: 'author_id') required String authorId,
     @JsonKey(name: 'sport_id') required String sportId,
+    @JsonKey(name: 'route_id') String? routeId,
     required String name,
     String? description,
     @JsonKey(name: 'activity_type') required String activityType,
@@ -45,10 +46,16 @@ class CreateActivityRequest with _$CreateActivityRequest {
   const factory CreateActivityRequest({
     required String name,
     @JsonKey(name: 'sport_id') required String sportId,
+    @JsonKey(name: 'route_id') String? routeId,
     String? description,
     @JsonKey(name: 'activity_type') required String activityType,
     required String openness,
     required String locality,
+    @JsonKey(name: 'time_constraint') Map<String, dynamic>? timeConstraint,
+    List<Map<String, dynamic>>? roles,
+    Map<String, dynamic>? scoring,
+    @JsonKey(name: 'additional_settings') Map<String, dynamic>? additionalSettings,
+    @JsonKey(name: 'parent_id') String? parentId,
   }) = _CreateActivityRequest;
 
   factory CreateActivityRequest.fromJson(Map<String, dynamic> json) =>
